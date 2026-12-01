@@ -66,8 +66,6 @@ Copy `.env.example` to `.env` on the server and set at least:
 | `SANCTUM_STATEFUL_DOMAINS` | The web app's domain, if it uses cookie auth |
 | `KUDISMS_API_KEY`, `KUDISMS_SENDER_ID` (or `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`) | SMS for field sign-in codes |
 
-Leave `PAYSTACK_*` and Stripe keys unset. Payments are out of scope and not routed.
-
 > **Never change `APP_KEY` after go-live without a migration plan.** Actor identities
 > (legal names, phones, ID documents) are encrypted with it, and actor phone lookups use
 > an HMAC keyed by it. A new key makes existing identities unreadable. To rotate, put the
