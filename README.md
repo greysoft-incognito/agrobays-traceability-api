@@ -31,7 +31,7 @@ For production, follow [docs/DEPLOY.md](docs/DEPLOY.md).
 ## Checks
 
 ```bash
-php artisan test                    # uses the agrobays_test database
+php artisan test                    # uses the traceability_test database
 vendor/bin/pint --test              # code style
 vendor/bin/deptrac analyse          # module boundaries
 php artisan scramble:export         # regenerate docs/openapi.json (CI fails if it drifts)
