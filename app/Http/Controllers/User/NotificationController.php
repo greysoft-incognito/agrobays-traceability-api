@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Enums\HttpStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\MessageResource;
 use App\Http\Resources\NotificationCollection;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,11 +35,7 @@ class NotificationController extends Controller
             'important' => $user->notifications()->unread()->whereJsonContains('data->important', true)->count(),
         ];
 
-        $additional = [
-            'message' => HttpStatus::message(HttpStatus::OK),
-            'status' => 'success',
-            'status_code' => HttpStatus::OK,
-        ];
+        $additional = [];
 
         if ($request->boolean('statsOnly')) {
             $additional['stats'] = $stats;
@@ -60,12 +57,8 @@ class NotificationController extends Controller
      */
     public function destroy(Request $request, string $id)
     {
-        $request->user()->notifications()->find($id)->delete();
+        $request->user()->notifications()->findOrFail($id)->delete();
 
-        return (new NotificationCollection([]))->additional([
-            'message' => __('Notification Deleted'),
-            'status' => 'success',
-            'status_code' => HttpStatus::ACCEPTED,
-        ])->response()->setStatusCode(HttpStatus::ACCEPTED->value);
+        return (new MessageResource)->respond(HttpStatus::ACCEPTED, __('Notification Deleted'));
     }
 }

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Contracts;
 
 use App\Core\Capture\Schemas\EventSchemaRegistry;
 use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\EventSchemaCollection;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -21,11 +20,12 @@ class EventSchemaController extends Controller
      */
     public function index()
     {
-        return Provider::response()->success(new EventSchemaCollection($this->registry->events()), HttpStatus::OK, [
-            'message' => __('Event schemas'),
-            'envelope_url' => route('schemas.events.show', ['file' => $this->registry->envelopeFile()]),
-            'common_url' => route('schemas.events.show', ['file' => 'common.v1.json']),
-        ]);
+        return (new EventSchemaCollection($this->registry->events()))
+            ->additional([
+                'envelope_url' => route('schemas.events.show', ['file' => $this->registry->envelopeFile()]),
+                'common_url' => route('schemas.events.show', ['file' => 'common.v1.json']),
+            ])
+            ->respond(HttpStatus::OK, __('Event schemas'));
     }
 
     /**

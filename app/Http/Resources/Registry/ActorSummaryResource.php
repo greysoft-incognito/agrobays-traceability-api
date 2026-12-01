@@ -2,13 +2,13 @@
 
 namespace App\Http\Resources\Registry;
 
+use App\Http\Resources\ApiResource;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * Actor counts grouped by type and by verification status.
  */
-class ActorSummaryResource extends JsonResource
+class ActorSummaryResource extends ApiResource
 {
     /**
      * @return array{total: int, by_type: array<string, int>, by_verification_status: array<string, int>}

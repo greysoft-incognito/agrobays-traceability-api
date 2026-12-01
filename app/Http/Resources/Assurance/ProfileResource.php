@@ -3,17 +3,17 @@
 namespace App\Http\Resources\Assurance;
 
 use App\Core\Tenancy\TenantContext;
+use App\Http\Resources\ApiResource;
 use App\Profiles\CatalogEntry;
 use App\Trace\Assurance\ProfilePublisher;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * A catalog profile and its standing in the current workspace.
  *
  * @mixin CatalogEntry
  */
-class ProfileResource extends JsonResource
+class ProfileResource extends ApiResource
 {
     /**
      * @return array<string, mixed>

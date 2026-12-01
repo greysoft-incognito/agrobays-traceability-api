@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources\Genealogy;
 
-use Toneflix\ResourceModifier\Services\Json\ResourceCollection;
+use App\Http\Resources\ApiCollection;
 
-class TraceStepCollection extends ResourceCollection
+class TraceStepCollection extends ApiCollection
 {
     public $collects = TraceStepResource::class;
 }

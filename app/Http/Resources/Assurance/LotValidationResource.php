@@ -4,10 +4,10 @@ namespace App\Http\Resources\Assurance;
 
 use App\Core\Assurance\Enums\RunStatus;
 use App\Core\Genealogy\Models\Batch;
+use App\Http\Resources\ApiResource;
 use App\Trace\Assurance\Evaluation;
 use App\Trace\Assurance\RequirementResult;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * A graded lot checked against a profile as it stands now. Expects `outputs_count` and an
@@ -15,7 +15,7 @@ use Toneflix\ResourceModifier\Services\Json\JsonResource;
  *
  * @mixin Batch
  */
-class LotValidationResource extends JsonResource
+class LotValidationResource extends ApiResource
 {
     /**
      * @return array<string, mixed>

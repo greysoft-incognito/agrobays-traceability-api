@@ -5,12 +5,11 @@ namespace App\Http\Resources;
 use App\Core\Tenancy\Models\Tenant;
 use App\Profiles\ProfileCatalog;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * @mixin Tenant
  */
-class TenantResource extends JsonResource
+class TenantResource extends ApiResource
 {
     /**
      * @return array<string, mixed>

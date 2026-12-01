@@ -8,7 +8,6 @@ use App\Core\Registry\ActorRegistry;
 use App\Core\Registry\Models\Actor;
 use App\Core\Tenancy\TenantContext;
 use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Registry\StoreActorRequest;
 use App\Http\Requests\Registry\UpdateActorRequest;
@@ -35,9 +34,7 @@ class ActorController extends Controller
             ->orderBy('code')
             ->paginate($this->perPage($request));
 
-        return Provider::response()->success(new ActorCollection($actors), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new ActorCollection($actors);
     }
 
     /**
@@ -48,9 +45,7 @@ class ActorController extends Controller
         $byType = Actor::query()->select('type', DB::raw('count(*) as total'))->groupBy('type')->pluck('total', 'type');
         $byStatus = Actor::query()->select('verification_status', DB::raw('count(*) as total'))->groupBy('verification_status')->pluck('total', 'verification_status');
 
-        return Provider::response()->success(new ActorSummaryResource(['by_type' => $byType, 'by_verification_status' => $byStatus]), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new ActorSummaryResource(['by_type' => $byType, 'by_verification_status' => $byStatus]);
     }
 
     /**
@@ -60,9 +55,7 @@ class ActorController extends Controller
     {
         $actor = $registry->register($request->validated());
 
-        return Provider::response()->success(new ActorResource($actor), HttpStatus::CREATED, [
-            'message' => __('Actor registered.'),
-        ]);
+        return (new ActorResource($actor))->respond(HttpStatus::CREATED, __('Actor registered.'));
     }
 
     public function show(Request $request, Actor $actor, AccessAudit $audit)
@@ -71,9 +64,7 @@ class ActorController extends Controller
             $audit->allowed(AccessAction::IDENTITY_READ, $actor->code);
         }
 
-        return Provider::response()->success(new ActorResource($actor->load(['identity', 'site'])), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new ActorResource($actor->load(['identity', 'site']));
     }
 
     /**
@@ -83,8 +74,6 @@ class ActorController extends Controller
     {
         $actor->update($request->validated());
 
-        return Provider::response()->success(new ActorResource($actor->load(['identity', 'site'])), HttpStatus::ACCEPTED, [
-            'message' => __('Actor updated.'),
-        ]);
+        return (new ActorResource($actor->load(['identity', 'site'])))->respond(HttpStatus::ACCEPTED, __('Actor updated.'));
     }
 }

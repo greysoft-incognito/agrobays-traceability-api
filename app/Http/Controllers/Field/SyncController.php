@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Field;
 use App\Core\Capture\EventIngestor;
 use App\Core\Tenancy\TenantContext;
 use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Field\FieldBootstrapResource;
 use App\Http\Resources\Field\SyncResultResource;
@@ -43,9 +42,7 @@ class SyncController extends Controller
             $request->user()->seesIdentitiesIn($tenant),
         );
 
-        return Provider::response()->success(new FieldBootstrapResource($data), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new FieldBootstrapResource($data);
     }
 
     /**
@@ -79,9 +76,7 @@ class SyncController extends Controller
             ];
         });
 
-        return Provider::response()->success(new SyncResultResource($results->all()), HttpStatus::OK, [
-            'message' => __(':count synced.', ['count' => trans_choice(':count event|:count events', $results->count())]),
-        ]);
+        return (new SyncResultResource($results->all()))->respond(HttpStatus::OK, __(':count synced.', ['count' => trans_choice(':count event|:count events', $results->count())]));
     }
 
     protected function rejected(string $id, string $code, string $message): array

@@ -2,15 +2,15 @@
 
 namespace App\Http\Resources\Storefront;
 
+use App\Http\Resources\ApiResource;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * A crate as a storefront visitor sees it, built by App\Trace\Storefront\PublicCrateView.
  *
  * @property array $resource
  */
-class PublicCrateResource extends JsonResource
+class PublicCrateResource extends ApiResource
 {
     /**
      * @return array{

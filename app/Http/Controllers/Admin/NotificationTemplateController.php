@@ -27,11 +27,7 @@ class NotificationTemplateController extends Controller
             $templates = NotificationTemplate::loadDefaults();
         }
 
-        return (new NotificationTemplateCollection($templates))->additional([
-            'message' => HttpStatus::message(HttpStatus::OK),
-            'status' => 'success',
-            'statusCode' => HttpStatus::OK,
-        ])->response()->setStatusCode(HttpStatus::OK->value);
+        return new NotificationTemplateCollection($templates);
     }
 
     /**
@@ -41,11 +37,7 @@ class NotificationTemplateController extends Controller
     {
         Permission::NOTIFICATIONS_TEMPS->authorize();
 
-        return (new NotificationTemplateResource($template))->additional([
-            'message' => HttpStatus::message(HttpStatus::OK),
-            'status' => 'success',
-            'statusCode' => HttpStatus::OK,
-        ])->response()->setStatusCode(HttpStatus::OK->value);
+        return new NotificationTemplateResource($template);
     }
 
     /**
@@ -70,21 +62,13 @@ class NotificationTemplateController extends Controller
         $template->copyright = $request->copyright;
         $template->save();
 
-        return (new NotificationTemplateResource($template))->additional([
-            'message' => __('Notification template successfully saved.'),
-            'status' => 'success',
-            'statusCode' => HttpStatus::OK,
-        ])->response()->setStatusCode(HttpStatus::OK->value);
+        return (new NotificationTemplateResource($template))->respond(HttpStatus::OK, __('Notification template successfully saved.'));
     }
 
     public function destroy(Request $request, NotificationTemplate $template)
     {
         $template->delete();
 
-        return (new NotificationTemplateResource($template->resolveRouteBinding($template->key)))->additional([
-            'message' => __('Notification template has been reset to default state.'),
-            'status' => 'success',
-            'statusCode' => HttpStatus::OK,
-        ])->response()->setStatusCode(HttpStatus::OK->value);
+        return (new NotificationTemplateResource($template->resolveRouteBinding($template->key)))->respond(HttpStatus::OK, __('Notification template has been reset to default state.'));
     }
 }

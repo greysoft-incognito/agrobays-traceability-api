@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources\Genealogy;
 
-use Toneflix\ResourceModifier\Services\Json\ResourceCollection;
+use App\Http\Resources\ApiCollection;
 
-class BatchCollection extends ResourceCollection
+class BatchCollection extends ApiCollection
 {
     public $collects = BatchResource::class;
 }

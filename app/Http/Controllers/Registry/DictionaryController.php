@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Registry;
 
 use App\Core\Dictionary\Models\DictionaryKey;
 use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Registry\StoreDictionaryKeyRequest;
 use App\Http\Resources\Registry\DictionaryKeyCollection;
@@ -25,9 +24,7 @@ class DictionaryController extends Controller
             ->orderBy('key')
             ->paginate($this->perPage($request, self::MAX_PER_PAGE));
 
-        return Provider::response()->success(new DictionaryKeyCollection($keys), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new DictionaryKeyCollection($keys);
     }
 
     /**
@@ -37,8 +34,6 @@ class DictionaryController extends Controller
     {
         $key = DictionaryKey::create($request->validated());
 
-        return Provider::response()->success(new DictionaryKeyResource($key), HttpStatus::CREATED, [
-            'message' => __('Dictionary key added.'),
-        ]);
+        return (new DictionaryKeyResource($key))->respond(HttpStatus::CREATED, __('Dictionary key added.'));
     }
 }

@@ -6,7 +6,6 @@ use App\Core\Dictionary\Enums\FactSubject;
 use App\Core\Dictionary\FactRecorder;
 use App\Core\Dictionary\Models\Fact;
 use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Registry\StoreFactRequest;
 use App\Http\Resources\Registry\FactCollection;
@@ -32,9 +31,7 @@ class FactController extends Controller
             ->orderByDesc('id')
             ->paginate($this->perPage($request));
 
-        return Provider::response()->success(new FactCollection($facts), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new FactCollection($facts);
     }
 
     /**
@@ -49,8 +46,6 @@ class FactController extends Controller
             $request->user()->id,
         );
 
-        return Provider::response()->success(new FactResource($fact), HttpStatus::CREATED, [
-            'message' => __('Fact recorded.'),
-        ]);
+        return (new FactResource($fact))->respond(HttpStatus::CREATED, __('Fact recorded.'));
     }
 }

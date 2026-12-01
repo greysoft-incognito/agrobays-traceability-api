@@ -3,13 +3,13 @@
 namespace App\Http\Resources\Assurance;
 
 use App\Core\Assurance\Models\ValidationRun;
+use App\Http\Resources\ApiResource;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * @mixin ValidationRun
  */
-class ValidationRunResource extends JsonResource
+class ValidationRunResource extends ApiResource
 {
     /**
      * @return array<string, mixed>

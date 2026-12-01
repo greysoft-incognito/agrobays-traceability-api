@@ -4,9 +4,8 @@ namespace App\Http\Resources;
 
 use App\Core\Tenancy\TenantContext;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
-class UserResource extends JsonResource
+class UserResource extends ApiResource
 {
     /**
      * Transform the resource into an array.

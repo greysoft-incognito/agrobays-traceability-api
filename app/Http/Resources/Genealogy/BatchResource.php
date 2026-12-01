@@ -4,13 +4,13 @@ namespace App\Http\Resources\Genealogy;
 
 use App\Core\Genealogy\Models\Batch;
 use App\Core\Tenancy\TenantContext;
+use App\Http\Resources\ApiResource;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * @mixin Batch
  */
-class BatchResource extends JsonResource
+class BatchResource extends ApiResource
 {
     /**
      * @return array<string, mixed>

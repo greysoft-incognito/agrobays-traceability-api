@@ -6,14 +6,13 @@ use App\Core\Registry\Models\Actor;
 use App\Core\Tenancy\TenantContext;
 use App\Http\Resources\Registry\SiteResource;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * The actor record of the signed-in field user, as the field app caches it.
  *
  * @mixin Actor
  */
-class FieldActorResource extends JsonResource
+class FieldActorResource extends ApiResource
 {
     /**
      * @return array<string, mixed>

@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources\Workspace;
 
-use Toneflix\ResourceModifier\Services\Json\ResourceCollection;
+use App\Http\Resources\ApiCollection;
 
-class MemberCollection extends ResourceCollection
+class MemberCollection extends ApiCollection
 {
     public $collects = MemberResource::class;
 }

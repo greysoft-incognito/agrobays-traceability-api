@@ -9,8 +9,6 @@ use App\Core\Capture\Models\Event;
 use App\Core\Genealogy\Enums\BatchKind;
 use App\Core\Genealogy\Models\Batch;
 use App\Core\Tenancy\TenantContext;
-use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Genealogy\BatchCollection;
 use App\Http\Resources\Genealogy\BatchResource;
@@ -43,16 +41,12 @@ class BatchController extends Controller
             ->orderBy('code')
             ->paginate($this->perPage($request));
 
-        return Provider::response()->success(new BatchCollection($batches), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new BatchCollection($batches);
     }
 
     public function show(Batch $batch)
     {
-        return Provider::response()->success(new BatchResource($batch->load(['commodity', 'origin'])), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new BatchResource($batch->load(['commodity', 'origin']));
     }
 
     /**
@@ -76,9 +70,7 @@ class BatchController extends Controller
             ->orderBy('id')
             ->paginate($this->perPage($request));
 
-        return Provider::response()->success(new TraceEventCollection($events), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new TraceEventCollection($events);
     }
 
     /**
@@ -97,9 +89,7 @@ class BatchController extends Controller
 
         $audit->allowed(AccessAction::GENEALOGY_READ, $batch->code, ['view' => $disclosure->value]);
 
-        return Provider::response()->success(new GenealogyResource($graph->build($batch, $disclosure)), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new GenealogyResource($graph->build($batch, $disclosure));
     }
 
     /**
@@ -119,8 +109,6 @@ class BatchController extends Controller
             max(1, $request->integer('page', 1)),
         );
 
-        return Provider::response()->success(new TraceStepCollection($steps), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new TraceStepCollection($steps);
     }
 }

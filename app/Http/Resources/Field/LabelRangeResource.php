@@ -4,13 +4,13 @@ namespace App\Http\Resources\Field;
 
 use App\Core\Capture\Models\DeviceCodeRange;
 use App\Core\Support\CodeSequence;
+use App\Http\Resources\ApiResource;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * @mixin DeviceCodeRange
  */
-class LabelRangeResource extends JsonResource
+class LabelRangeResource extends ApiResource
 {
     /**
      * @return array<string, mixed>

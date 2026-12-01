@@ -4,15 +4,15 @@ namespace App\Http\Resources\Genealogy;
 
 use App\Core\Capture\Models\Event;
 use App\Core\Genealogy\Projection\ProjectorRegistry;
+use App\Http\Resources\ApiResource;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * An event as a line in a batch's history.
  *
  * @mixin Event
  */
-class TraceEventResource extends JsonResource
+class TraceEventResource extends ApiResource
 {
     /**
      * Minutes between capture and arrival after which an event counts as recorded offline.

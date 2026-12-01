@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources\Registry;
 
-use Toneflix\ResourceModifier\Services\Json\ResourceCollection;
+use App\Http\Resources\ApiCollection;
 
-class DictionaryKeyCollection extends ResourceCollection
+class DictionaryKeyCollection extends ApiCollection
 {
     public $collects = DictionaryKeyResource::class;
 }

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Registry;
 use App\Core\Registry\Models\Origin;
 use App\Core\Registry\OriginRegistry;
 use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Registry\StoreOriginRequest;
 use App\Http\Resources\Registry\OriginCollection;
@@ -25,9 +24,7 @@ class OriginController extends Controller
             ->orderBy('code')
             ->paginate($this->perPage($request));
 
-        return Provider::response()->success(new OriginCollection($origins), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new OriginCollection($origins);
     }
 
     /**
@@ -37,15 +34,11 @@ class OriginController extends Controller
     {
         $origin = $registry->register($request->validated());
 
-        return Provider::response()->success(new OriginResource($origin), HttpStatus::CREATED, [
-            'message' => __('Origin registered.'),
-        ]);
+        return (new OriginResource($origin))->respond(HttpStatus::CREATED, __('Origin registered.'));
     }
 
     public function show(Origin $origin)
     {
-        return Provider::response()->success(new OriginResource($origin->load('actor')), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new OriginResource($origin->load('actor'));
     }
 }

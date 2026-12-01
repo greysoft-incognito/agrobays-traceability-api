@@ -6,6 +6,7 @@ use App\Enums\HttpStatus;
 use App\Helpers\Provider;
 use App\Helpers\Url;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\MessageResource;
 use App\Models\PasswordCodeResets;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -53,10 +54,7 @@ class NewPasswordController extends Controller
         if (! $code || $code->created_at->diffInSeconds(now()) >= Provider::config('token_lifespan', 30)) {
             $code && $code->delete();
 
-            return Provider::response()->error([
-                'message' => 'An error occured.',
-                'errors' => ['code' => __($error)],
-            ], HttpStatus::ACCEPTED);
+            throw ValidationException::withMessages(['code' => __($error)]);
         }
 
         // find user's email
@@ -68,9 +66,7 @@ class NewPasswordController extends Controller
         // delete current code
         $code->delete();
 
-        return Provider::response()->success([
-            'message' => __('Your password has successfully been chaged.'),
-        ], HttpStatus::ACCEPTED);
+        return (new MessageResource)->respond(HttpStatus::ACCEPTED, __('Your password has successfully been changed.'));
     }
 
     /**
@@ -87,10 +83,7 @@ class NewPasswordController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return Provider::response()->error([
-                'message' => $validator->errors()->first() ?: 'Your input has a few errors',
-                'errors' => $validator->errors(),
-            ], HttpStatus::UNPROCESSABLE_ENTITY);
+            throw new ValidationException($validator);
         }
 
         // Try the raw submitted value first: this is how a hand-entered OTP
@@ -116,14 +109,9 @@ class NewPasswordController extends Controller
         if (! $code || $code->created_at->diffInSeconds(now()) >= Provider::config('token_lifespan', 30)) {
             $code && $code->delete();
 
-            return Provider::response()->error([
-                'message' => 'An error occured.',
-                'errors' => ['code' => __($error)],
-            ], HttpStatus::UNPROCESSABLE_ENTITY);
+            throw ValidationException::withMessages(['code' => __($error)]);
         }
 
-        return Provider::response()->success([
-            'message' => 'Your reset code is valid, you can change your password now.',
-        ], HttpStatus::ACCEPTED);
+        return (new MessageResource)->respond(HttpStatus::ACCEPTED, __('Your reset code is valid, you can change your password now.'));
     }
 }

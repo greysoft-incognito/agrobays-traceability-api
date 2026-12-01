@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\MessageResource;
 use App\Models\PasswordCodeResets;
 use App\Notifications\SendCode;
 use Illuminate\Http\JsonResponse;
@@ -40,8 +40,6 @@ class PasswordResetLinkController extends Controller
         $reset->notify(new SendCode);
 
         // And finally return a response
-        return Provider::response()->success([
-            'message' => __('We have sent you a message to help with recovering your password.'),
-        ], HttpStatus::CREATED);
+        return (new MessageResource)->respond(HttpStatus::CREATED, __('We have sent you a message to help with recovering your password.'));
     }
 }

@@ -8,9 +8,9 @@ use App\Core\Tenancy\Enums\AccessLevel;
 use App\Core\Tenancy\Models\Tenant;
 use App\Core\Tenancy\TenantContext;
 use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workspace\StoreMemberRequest;
+use App\Http\Resources\MessageResource;
 use App\Http\Resources\Workspace\MemberCollection;
 use App\Http\Resources\Workspace\MemberResource;
 use App\Models\User;
@@ -36,9 +36,7 @@ class MemberController extends Controller
             ->orderBy('users.id')
             ->paginate($this->perPage($request));
 
-        return Provider::response()->success(new MemberCollection($members), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new MemberCollection($members);
     }
 
     /**
@@ -70,9 +68,7 @@ class MemberController extends Controller
         $user->joinTenant($tenant, AccessLevel::from($data['access_level']));
         $audit->allowed(AccessAction::MEMBER_ADDED, $user->fullname, ['access_level' => $data['access_level']]);
 
-        return Provider::response()->success(new MemberResource($this->member($user)), HttpStatus::CREATED, [
-            'message' => __('Member added.'),
-        ]);
+        return (new MemberResource($this->member($user)))->respond(HttpStatus::CREATED, __('Member added.'));
     }
 
     /**
@@ -87,9 +83,7 @@ class MemberController extends Controller
         $user->joinTenant($this->context->tenant(), AccessLevel::from($request->input('access_level')));
         $audit->allowed(AccessAction::MEMBER_CHANGED, $user->fullname, ['access_level' => $request->input('access_level')]);
 
-        return Provider::response()->success(new MemberResource($this->member($user)), HttpStatus::ACCEPTED, [
-            'message' => __('Access updated.'),
-        ]);
+        return (new MemberResource($this->member($user)))->respond(HttpStatus::ACCEPTED, __('Access updated.'));
     }
 
     /**
@@ -102,9 +96,7 @@ class MemberController extends Controller
         $user->leaveTenant($this->context->tenant());
         $audit->allowed(AccessAction::MEMBER_REMOVED, $user->fullname);
 
-        return Provider::response()->success([], HttpStatus::ACCEPTED, [
-            'message' => __('Member removed.'),
-        ]);
+        return (new MessageResource)->respond(HttpStatus::ACCEPTED, __('Member removed.'));
     }
 
     /**

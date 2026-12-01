@@ -3,15 +3,15 @@
 namespace App\Http\Resources\Assurance;
 
 use App\Core\Assurance\Models\ProfileVersion;
+use App\Http\Resources\ApiResource;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * A published profile version and its contract. Published versions are locked.
  *
  * @mixin ProfileVersion
  */
-class ProfileVersionResource extends JsonResource
+class ProfileVersionResource extends ApiResource
 {
     /**
      * @return array<string, mixed>
