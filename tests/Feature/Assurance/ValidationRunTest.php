@@ -4,8 +4,11 @@ namespace Tests\Feature\Assurance;
 
 use App\Core\Access\Models\AccessLog;
 use App\Core\Assurance\Models\ValidationRun;
+use App\Core\Genealogy\Models\Batch;
+use App\Core\Genealogy\Models\BatchLink;
 use App\Core\Tenancy\Enums\AccessLevel;
 use App\Profiles\DomesticMovement\DomesticMovementV1;
+use App\Trace\Assurance\LineageSnapshotBuilder;
 use App\Trace\Assurance\ProfilePublisher;
 use Illuminate\Database\QueryException;
 use Laravel\Sanctum\Sanctum;
@@ -86,6 +89,39 @@ class ValidationRunTest extends TestCase
         $this->assertStringStartsWith('Verification pending since', $response->json('data.requirements.1.fix'));
         $this->assertStringContainsString('Recount, or record a correction event.', $response->json('data.requirements.3.fix'));
         $this->assertSame("The gaps trace back to Rigasa Poultry ({$actor->code}) and G-0002-A.", $response->json('data.summary'));
+    }
+
+    public function test_a_lineage_too_large_to_read_in_full_is_a_gap(): void
+    {
+        $event = $this->recordEvent($this->tenant);
+
+        $this->tenantContext()->runAs($this->tenant, function () use ($event) {
+            $blend = Batch::create(['code' => 'BL-0001', 'kind' => 'lot', 'stage' => 'aggregation', 'quantity' => 300, 'unit' => 'crate', 'produced_at' => now(), 'created_by_event_id' => $event->id]);
+
+            foreach (range(1, LineageSnapshotBuilder::MAX_ANCESTORS + 1) as $index) {
+                $input = Batch::create(['code' => sprintf('IN-%04d', $index), 'kind' => 'lot', 'stage' => 'aggregation', 'quantity' => 1, 'unit' => 'crate', 'produced_at' => now(), 'created_by_event_id' => $event->id]);
+
+                BatchLink::create(['parent_id' => $input->id, 'child_id' => $blend->id, 'kind' => 'merge', 'quantity' => 1, 'unit' => 'crate', 'event_id' => $event->id]);
+            }
+        });
+
+        $this->validate('BL-0001')
+            ->assertCreated()
+            ->assertJsonPath('data.status', 'gaps')
+            ->assertJsonPath('data.requirements.0.title', 'Complete lineage')
+            ->assertJsonPath('data.requirements.0.result', 'gap')
+            ->assertJsonPath('data.requirements.0.gap_label', 'Lineage too large');
+
+        $run = $this->tenantContext()->runAs($this->tenant, fn () => ValidationRun::latest('id')->first());
+        $this->assertSame(['batches'], $run->snapshot['truncated']);
+    }
+
+    public function test_a_complete_lineage_adds_no_requirement(): void
+    {
+        $this->validate('AB-0001')->assertJsonPath('data.total', 4);
+
+        $run = $this->tenantContext()->runAs($this->tenant, fn () => ValidationRun::sole());
+        $this->assertArrayNotHasKey('truncated', $run->snapshot);
     }
 
     public function test_lots_are_checked_as_they_stand(): void

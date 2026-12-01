@@ -23,7 +23,7 @@ class ProfileValidator
         return new Evaluation(
             $profile,
             $snapshot,
-            array_map(fn (Requirement $requirement) => $requirement->check($snapshot), $profile->requirements()),
+            array_map(fn (Requirement $requirement) => $requirement->check($snapshot), $this->requirements($profile, $snapshot)),
         );
     }
 
@@ -45,5 +45,15 @@ class ProfileValidator
             'snapshot_hash' => $evaluation->snapshot->hash(),
             'run_by' => $userId,
         ])->setRelation('batch', $batch)->setRelation('profileVersion', $version);
+    }
+
+    /**
+     * The profile's requirements, led by a completeness gap when the snapshot was cut short.
+     *
+     * @return array<int, Requirement>
+     */
+    protected function requirements(ProfileDefinition $profile, LineageSnapshot $snapshot): array
+    {
+        return $snapshot->isComplete() ? $profile->requirements() : [new CompleteLineage, ...$profile->requirements()];
     }
 }

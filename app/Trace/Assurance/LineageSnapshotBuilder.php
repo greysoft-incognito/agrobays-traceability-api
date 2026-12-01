@@ -19,7 +19,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Reads a batch's upstream lineage from the genealogy into a LineageSnapshot.
+ * Reads a batch's upstream lineage from the genealogy into a LineageSnapshot. Each part is read
+ * up to a limit; a part with more rows is cut there and named in the snapshot's `truncated`.
  */
 class LineageSnapshotBuilder
 {
@@ -35,14 +36,15 @@ class LineageSnapshotBuilder
 
     public function build(Batch $root): LineageSnapshot
     {
-        $ancestors = $this->query->reach($root, TraceDirection::BACKWARD, self::MAX_ANCESTORS);
+        $truncated = [];
+        $ancestors = $this->within($this->query->reach($root, TraceDirection::BACKWARD, self::MAX_ANCESTORS + 1), self::MAX_ANCESTORS, 'batches', $truncated);
         $shares = $ancestors->mapWithKeys(fn (TraceStep $step) => [$step->batch->id => $step->share])->put($root->id, 1.0);
         $path = $ancestors->map->batch->push($root)->keyBy('id');
 
         (new EloquentCollection($path->values()))->load(['commodity', 'createdBy']);
 
         $origins = $this->origins($path);
-        $events = $this->currentEvents($path);
+        $events = $this->currentEvents($path, $truncated);
         $sites = $this->sites($path->map(fn (Batch $batch) => $batch->createdBy?->site_id)
             ->merge($events->pluck('site_id'))
             ->filter()
@@ -69,7 +71,7 @@ class LineageSnapshotBuilder
                 ]])
                 ->sortKeys()
                 ->all(),
-            flags: $this->flags($path),
+            flags: $this->flags($path, $truncated),
             events: $this->events($events, $sites),
             sites: $sites->mapWithKeys(fn (Site $site) => [$site->code => [
                 'code' => $site->code,
@@ -81,7 +83,8 @@ class LineageSnapshotBuilder
                 FactSubject::ORIGIN->value => $origins->pluck('code', 'id'),
                 FactSubject::BATCH->value => $path->map->code,
                 FactSubject::SITE->value => $sites->pluck('code', 'id'),
-            ]),
+            ], $truncated),
+            truncated: $truncated,
         );
     }
 
@@ -173,7 +176,7 @@ class LineageSnapshotBuilder
      * Flags on current events that made, or drew from, a batch on the path. Each is attributed
      * to the earliest path batch the event touched, preferring one it drew from over one it made.
      */
-    protected function flags(Collection $path): array
+    protected function flags(Collection $path, array &$truncated): array
     {
         $rows = DB::table('batch_events as be')
             ->join('events as e', 'e.id', '=', 'be.event_id')
@@ -186,10 +189,10 @@ class LineageSnapshotBuilder
             ->orderBy('b.produced_at')
             ->orderByRaw('b.created_by_event_id = e.id')
             ->orderBy('b.code')
-            ->limit(self::MAX_FLAGGED_EVENTS)
+            ->limit(self::MAX_FLAGGED_EVENTS + 1)
             ->get();
 
-        return $rows
+        return $this->within($rows, self::MAX_FLAGGED_EVENTS, 'flags', $truncated)
             ->flatMap(fn ($row) => collect(json_decode($row->flags, true))->map(fn (array $flag) => [
                 'event_id' => $row->id,
                 'type' => $row->type,
@@ -206,7 +209,7 @@ class LineageSnapshotBuilder
      *
      * @return EloquentCollection<int, Event>
      */
-    protected function currentEvents(Collection $path): EloquentCollection
+    protected function currentEvents(Collection $path, array &$truncated): EloquentCollection
     {
         $ids = DB::table('batch_events as be')
             ->join('events as e', 'e.id', '=', 'be.event_id')
@@ -215,10 +218,10 @@ class LineageSnapshotBuilder
             ->groupBy('e.id', 'e.occurred_at')
             ->orderBy('e.occurred_at')
             ->orderBy('e.id')
-            ->limit(self::MAX_EVENTS)
+            ->limit(self::MAX_EVENTS + 1)
             ->pluck('e.id');
 
-        return Event::whereIn('id', $ids)->orderBy('occurred_at')->orderBy('id')->get();
+        return Event::whereIn('id', $this->within($ids, self::MAX_EVENTS, 'events', $truncated))->orderBy('occurred_at')->orderBy('id')->get();
     }
 
     /**
@@ -252,7 +255,7 @@ class LineageSnapshotBuilder
      *
      * @param  array<string, Collection<string, string>>  $subjects
      */
-    protected function facts(array $subjects): array
+    protected function facts(array $subjects, array &$truncated): array
     {
         $subjects = array_filter($subjects, fn (Collection $codes) => $codes->isNotEmpty());
 
@@ -260,7 +263,7 @@ class LineageSnapshotBuilder
             return [];
         }
 
-        return Fact::query()
+        $facts = Fact::query()
             ->current()
             ->where(function ($query) use ($subjects) {
                 foreach ($subjects as $type => $codes) {
@@ -269,8 +272,10 @@ class LineageSnapshotBuilder
             })
             ->orderBy('subject_type')
             ->orderBy('key')
-            ->limit(self::MAX_FACTS)
-            ->get()
+            ->limit(self::MAX_FACTS + 1)
+            ->get();
+
+        return $this->within($facts, self::MAX_FACTS, 'facts', $truncated)
             ->map(fn (Fact $fact) => [
                 'subject' => $fact->subject_type->value,
                 'ref' => $subjects[$fact->subject_type->value][$fact->subject_id],
@@ -283,5 +288,22 @@ class LineageSnapshotBuilder
             ->sortBy(fn (array $fact) => [$fact['subject'], $fact['ref'], $fact['key']])
             ->values()
             ->all();
+    }
+
+    /**
+     * The first `$limit` rows of a read that asked for one more, noting `$part` when it got it.
+     *
+     * @template T of Collection
+     *
+     * @param  T  $rows
+     * @return T
+     */
+    protected function within(Collection $rows, int $limit, string $part, array &$truncated): Collection
+    {
+        if ($rows->count() > $limit) {
+            $truncated[] = $part;
+        }
+
+        return $rows->take($limit);
     }
 }

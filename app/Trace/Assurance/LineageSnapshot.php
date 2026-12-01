@@ -30,6 +30,7 @@ final class LineageSnapshot
      * @param  array<int, EventData>  $events
      * @param  array<string, SiteData>  $sites
      * @param  array<int, FactData>  $facts
+     * @param  array<int, string>  $truncated  Parts cut at the builder's limits: batches, events, flags or facts.
      */
     public function __construct(
         public readonly string $root,
@@ -41,6 +42,7 @@ final class LineageSnapshot
         public readonly array $events = [],
         public readonly array $sites = [],
         public readonly array $facts = [],
+        public readonly array $truncated = [],
     ) {}
 
     /**
@@ -58,12 +60,16 @@ final class LineageSnapshot
             $data['events'] ?? [],
             $data['sites'] ?? [],
             $data['facts'] ?? [],
+            $data['truncated'] ?? [],
         );
     }
 
+    /**
+     * `truncated` is only written when something was cut, so complete snapshots hash as before.
+     */
     public function toArray(): array
     {
-        return [
+        $data = [
             'root' => $this->root,
             'batches' => $this->batches,
             'links' => $this->links,
@@ -74,6 +80,17 @@ final class LineageSnapshot
             'sites' => $this->sites,
             'facts' => $this->facts,
         ];
+
+        if ($this->truncated) {
+            $data['truncated'] = $this->truncated;
+        }
+
+        return $data;
+    }
+
+    public function isComplete(): bool
+    {
+        return $this->truncated === [];
     }
 
     public function hash(): string
