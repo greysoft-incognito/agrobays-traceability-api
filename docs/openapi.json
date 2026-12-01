@@ -1981,6 +1981,12 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
+                                    "registration_open": {
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ]
+                                    },
                                     "group": {
                                         "type": "boolean",
                                         "default": false
@@ -5133,6 +5139,25 @@
                                         "data",
                                         "status",
                                         "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access denied",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
                                         "message"
                                     ]
                                 }
@@ -9914,6 +9939,10 @@
                             "null"
                         ],
                         "format": "date-time"
+                    },
+                    "platform_admin": {
+                        "type": "boolean",
+                        "description": "Whether the user may change platform settings and manage all accounts."
                     },
                     "roles": {
                         "type": "array",

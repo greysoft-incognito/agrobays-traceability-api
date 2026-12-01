@@ -69,7 +69,9 @@ job that needs one sets it with `TenantContext::runAs()`. The setting lives on t
 session, so a connection pooler in front of Postgres must use session pooling, not transaction
 pooling. Access levels (`producer`, `client_admin`, `buyer_auditor`,
 `operator`) are spatie roles scoped to the tenant in teams mode. Platform admin roles live
-in the Agrobays workspace (`Tenant::platform()`).
+in the Agrobays workspace (`Tenant::platform()`). Self sign-up through `/auth/register` is off unless a platform
+admin turns on the `registration_open` setting (`/admin/configurations`); workspace admins add
+members either way.
 
 ## Events and genealogy
 
