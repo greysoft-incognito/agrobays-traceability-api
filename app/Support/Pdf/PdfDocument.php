@@ -4,7 +4,7 @@ namespace App\Support\Pdf;
 
 /**
  * A small PDF 1.4 writer for text documents: the standard Helvetica and Courier fonts, filled
- * rectangles and lines on A4 pages. Coordinates are points from the top-left corner.
+ * rectangles, lines and JPEG images on A4 pages. Coordinates are points from the top-left corner.
  */
 class PdfDocument
 {
@@ -24,6 +24,11 @@ class PdfDocument
     protected array $pages = [];
 
     protected string $current = '';
+
+    /**
+     * @var list<array{data: string, width: int, height: int, colors: string}>
+     */
+    protected array $images = [];
 
     public function __construct(protected string $title = '', public readonly float $width = self::A4_WIDTH, public readonly float $height = self::A4_HEIGHT)
     {
@@ -96,6 +101,42 @@ class PdfDocument
         return $this;
     }
 
+    /**
+     * Draws a JPEG scaled to fit inside the box, keeping its proportions, from the box's top-left.
+     * Returns the width it took.
+     */
+    public function jpeg(float $x, float $y, float $maxWidth, float $maxHeight, string $jpeg): float
+    {
+        $info = @getimagesizefromstring($jpeg);
+
+        if (! $info || $info[2] !== IMAGETYPE_JPEG) {
+            return 0;
+        }
+
+        [$pixelWidth, $pixelHeight] = $info;
+        $scale = min($maxWidth / $pixelWidth, $maxHeight / $pixelHeight);
+        $width = $pixelWidth * $scale;
+        $height = $pixelHeight * $scale;
+
+        $this->images[] = [
+            'data' => $jpeg,
+            'width' => $pixelWidth,
+            'height' => $pixelHeight,
+            'colors' => ($info['channels'] ?? 3) === 1 ? 'DeviceGray' : (($info['channels'] ?? 3) === 4 ? 'DeviceCMYK' : 'DeviceRGB'),
+        ];
+
+        $this->current .= sprintf(
+            "q %s 0 0 %s %s %s cm /Im%d Do Q\n",
+            $this->number($width),
+            $this->number($height),
+            $this->number($x),
+            $this->number($this->height - $y - $height),
+            count($this->images),
+        );
+
+        return $width;
+    }
+
     public function textWidth(string $text, string $font = 'regular', float $size = 10): float
     {
         $encoded = $this->encode($text);
@@ -136,7 +177,8 @@ class PdfDocument
         $pages = [...$this->pages, $this->current];
         $fonts = array_values(self::FONTS);
         $fontStart = 3;
-        $pageStart = $fontStart + count($fonts);
+        $imageStart = $fontStart + count($fonts);
+        $pageStart = $imageStart + count($this->images);
         $infoId = $pageStart + count($pages) * 2;
 
         $objects = [
@@ -148,15 +190,28 @@ class PdfDocument
             $objects[$fontStart + $index] = "<< /Type /Font /Subtype /Type1 /BaseFont /{$base} /Encoding /WinAnsiEncoding >>";
         }
 
+        foreach ($this->images as $index => $image) {
+            $objects[$imageStart + $index] = sprintf(
+                "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /%s /BitsPerComponent 8 /Filter /DCTDecode /Length %d >>\nstream\n%s\nendstream",
+                $image['width'],
+                $image['height'],
+                $image['colors'],
+                strlen($image['data']),
+                $image['data'],
+            );
+        }
+
         $fontRefs = implode(' ', array_map(fn ($index, $font) => "/{$font[0]} ".($fontStart + $index).' 0 R', array_keys($fonts), $fonts));
+        $imageRefs = implode(' ', array_map(fn ($index) => '/Im'.($index + 1).' '.($imageStart + $index).' 0 R', array_keys($this->images)));
+        $resources = $imageRefs === '' ? "<< /Font << {$fontRefs} >> >>" : "<< /Font << {$fontRefs} >> /XObject << {$imageRefs} >> >>";
 
         foreach ($pages as $index => $content) {
             $pageId = $pageStart + $index * 2;
             $objects[$pageId] = sprintf(
-                '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %s %s] /Resources << /Font << %s >> >> /Contents %d 0 R >>',
+                '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %s %s] /Resources %s /Contents %d 0 R >>',
                 $this->number($this->width),
                 $this->number($this->height),
-                $fontRefs,
+                $resources,
                 $pageId + 1,
             );
             $objects[$pageId + 1] = sprintf("<< /Length %d >>\nstream\n%s\nendstream", strlen($content), $content);

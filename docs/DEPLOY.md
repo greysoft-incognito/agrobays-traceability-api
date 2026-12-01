@@ -64,6 +64,7 @@ Copy `.env.example` to `.env` on the server and set at least:
 | `CACHE_STORE`, `SESSION_DRIVER` | `database` or `redis` |
 | `MAIL_*` | A real mailer for email codes and password resets |
 | `SANCTUM_STATEFUL_DOMAINS` | The web app's domain, if it uses cookie auth |
+| `TEMPLATES_DISK` | Disk for admin-uploaded template images such as the certificate logo; defaults to `FILESYSTEM_DISK` |
 | `KUDISMS_API_KEY`, `KUDISMS_SENDER_ID` (or `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`) | SMS for field sign-in codes |
 
 Leave `PAYSTACK_*` and Stripe keys unset. Payments are out of scope and not routed.
@@ -128,6 +129,7 @@ php artisan down --retry=30
 git fetch origin && git checkout <release-tag-or-main>
 composer install --no-dev --optimize-autoloader --no-interaction
 php artisan migrate --force
+php artisan app:sync-roles
 php artisan profiles:publish
 php artisan config:cache && php artisan route:cache && php artisan event:cache
 php artisan queue:restart
