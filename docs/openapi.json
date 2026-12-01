@@ -491,7 +491,17 @@
                                             "type": "string"
                                         },
                                         "data": {
-                                            "$ref": "#/components/schemas/ActorResource"
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ActorResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "site"
+                                                    ]
+                                                }
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -559,7 +569,17 @@
                                             "type": "string"
                                         },
                                         "data": {
-                                            "$ref": "#/components/schemas/ActorResource"
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ActorResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "site"
+                                                    ]
+                                                }
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -2576,7 +2596,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Paginated set of `NotificationCollection`",
+                        "description": "Paginated set of `NotificationResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4719,7 +4739,17 @@
             "ActorCollection": {
                 "type": "array",
                 "items": {
-                    "$ref": "#/components/schemas/ActorResource"
+                    "allOf": [
+                        {
+                            "$ref": "#/components/schemas/ActorResource"
+                        },
+                        {
+                            "type": "object",
+                            "required": [
+                                "site"
+                            ]
+                        }
+                    ]
                 },
                 "title": "ActorCollection"
             },
@@ -4736,7 +4766,10 @@
                         "$ref": "#/components/schemas/ActorType"
                     },
                     "roles": {
-                        "type": "object"
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ActorType"
+                        }
                     },
                     "pseudonym": {
                         "type": "string"
@@ -4744,10 +4777,39 @@
                     "verification_status": {
                         "$ref": "#/components/schemas/VerificationStatus"
                     },
+                    "verified_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
                     "site_id": {
                         "type": [
                             "string",
                             "null"
+                        ]
+                    },
+                    "site": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "code": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "code",
+                            "name"
                         ]
                     },
                     "user_id": {
@@ -4804,6 +4866,7 @@
                     "roles",
                     "pseudonym",
                     "verification_status",
+                    "verified_at",
                     "site_id",
                     "user_id",
                     "created_at",
@@ -4815,7 +4878,7 @@
                 "type": "object",
                 "properties": {
                     "total": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "by_type": {
                         "type": "object",
@@ -5788,9 +5851,44 @@
             "NotificationCollection": {
                 "type": "array",
                 "items": {
-                    "$ref": "#/components/schemas/NotificationCollection"
+                    "$ref": "#/components/schemas/NotificationResource"
                 },
                 "title": "NotificationCollection"
+            },
+            "NotificationResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "readAt": {
+                        "type": "string"
+                    },
+                    "important": {
+                        "type": [
+                            "string",
+                            "boolean"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "message",
+                    "readAt",
+                    "important",
+                    "createdAt"
+                ],
+                "title": "NotificationResource"
             },
             "NotificationTemplateCollection": {
                 "type": "array",

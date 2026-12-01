@@ -6,6 +6,7 @@ use App\Core\Registry\Enums\ActorType;
 use App\Core\Registry\Enums\VerificationStatus;
 use App\Core\Tenancy\Concerns\BelongsToTenant;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Database\Factories\ActorFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -26,6 +27,7 @@ use Illuminate\Support\Collection;
  * @property Collection $roles
  * @property string $pseudonym
  * @property VerificationStatus $verification_status
+ * @property CarbonImmutable|null $verified_at
  */
 #[UseFactory(ActorFactory::class)]
 class Actor extends Model
@@ -57,7 +59,17 @@ class Actor extends Model
             'type' => ActorType::class,
             'roles' => 'collection',
             'verification_status' => VerificationStatus::class,
+            'verified_at' => 'immutable_datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Actor $actor) {
+            if ($actor->isDirty('verification_status')) {
+                $actor->verified_at = $actor->verification_status === VerificationStatus::VERIFIED ? now() : null;
+            }
+        });
     }
 
     public function identity(): HasOne

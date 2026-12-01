@@ -18,7 +18,7 @@ class ActorSummaryResource extends JsonResource
         $byType = collect($this->resource['by_type'])->map(fn ($n) => (int) $n);
 
         return [
-            'total' => $byType->sum(),
+            'total' => (int) $byType->sum(),
             'by_type' => $byType->all(),
             'by_verification_status' => collect($this->resource['by_verification_status'])->map(fn ($n) => (int) $n)->all(),
         ];
