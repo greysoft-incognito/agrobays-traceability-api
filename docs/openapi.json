@@ -42,6 +42,123 @@
                 "security": []
             }
         },
+        "/access-logs": {
+            "get": {
+                "operationId": "access-logs.index",
+                "summary": "Who read or changed what in this workspace, newest first. Filter by `channel`, `decision`\nor `subject` (a batch, crate or actor code)",
+                "tags": [
+                    "AccessLog"
+                ],
+                "parameters": [
+                    {
+                        "name": "channel",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/AccessChannel"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "decision",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "allowed",
+                                "denied",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/AccessLogCollection"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total",
+                                                "from",
+                                                "to"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/account/update-profile-picture": {
             "post": {
                 "operationId": "update.profile.picture",
@@ -2370,6 +2487,290 @@
                 }
             }
         },
+        "/members": {
+            "get": {
+                "operationId": "members.index",
+                "summary": "Members of the current workspace with their access level and device activity",
+                "tags": [
+                    "Member"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/MemberCollection"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total",
+                                                "from",
+                                                "to"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "members.store",
+                "summary": "Add someone to the workspace by email or phone. A new person gets an account they sign in\nto with a phone code or a password reset",
+                "tags": [
+                    "Member"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreMemberRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 201
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/MemberResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/members/{user}": {
+            "patch": {
+                "operationId": "members.update",
+                "summary": "Change a member's access level",
+                "tags": [
+                    "Member"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "description": "The user ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "access_level": {
+                                        "$ref": "#/components/schemas/AccessLevel"
+                                    }
+                                },
+                                "required": [
+                                    "access_level"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 202
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/MemberResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "members.destroy",
+                "summary": "Remove a member from the workspace. Their account stays",
+                "tags": [
+                    "Member"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "description": "The user ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 202
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "minItems": 0,
+                                            "maxItems": 0
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/auth/reset-password/check-code": {
             "post": {
                 "operationId": "password.code.check",
@@ -3617,6 +4018,82 @@
                 "security": []
             }
         },
+        "/public/crates/{code}": {
+            "get": {
+                "operationId": "public.crates.show",
+                "summary": "What a shopper sees after scanning a crate label. No sign-in. Pass `tenant` (a workspace\nslug) only when the same code is printed by more than one workspace",
+                "tags": [
+                    "PublicCrate"
+                ],
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/PublicCrateResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundHttpException"
+                    }
+                },
+                "security": []
+            }
+        },
         "/auth/register": {
             "post": {
                 "operationId": "register",
@@ -4736,6 +5213,105 @@
             }
         },
         "schemas": {
+            "AccessAction": {
+                "type": "string",
+                "description": "Reads and changes worth an audit line.\n",
+                "enum": [
+                    "crate.public_read",
+                    "genealogy.read",
+                    "trace.read",
+                    "identity.read",
+                    "member.added",
+                    "member.changed",
+                    "member.removed"
+                ],
+                "title": "AccessAction"
+            },
+            "AccessChannel": {
+                "type": "string",
+                "enum": [
+                    "public",
+                    "buyer",
+                    "admin",
+                    "operator",
+                    "producer"
+                ],
+                "title": "AccessChannel"
+            },
+            "AccessLevel": {
+                "type": "string",
+                "description": "The four access levels a member can hold inside a tenant, stored as spatie roles scoped to the tenant.\n",
+                "enum": [
+                    "producer",
+                    "client_admin",
+                    "buyer_auditor",
+                    "operator"
+                ],
+                "title": "AccessLevel"
+            },
+            "AccessLogCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/AccessLogResource"
+                },
+                "title": "AccessLogCollection"
+            },
+            "AccessLogResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "summary": {
+                        "type": "string"
+                    },
+                    "action": {
+                        "$ref": "#/components/schemas/AccessAction"
+                    },
+                    "subject_ref": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "occurred_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "context_label": {
+                        "type": "string",
+                        "enum": [
+                            "denied",
+                            "public view",
+                            "buyer view",
+                            "client admin",
+                            "operator",
+                            "producer"
+                        ]
+                    },
+                    "decision": {
+                        "type": "string",
+                        "enum": [
+                            "allowed",
+                            "denied"
+                        ]
+                    },
+                    "channel": {
+                        "$ref": "#/components/schemas/AccessChannel"
+                    }
+                },
+                "required": [
+                    "id",
+                    "summary",
+                    "action",
+                    "subject_ref",
+                    "occurred_at",
+                    "context_label",
+                    "decision",
+                    "channel"
+                ],
+                "title": "AccessLogResource"
+            },
             "ActorCollection": {
                 "type": "array",
                 "items": {
@@ -4783,6 +5359,10 @@
                             "null"
                         ],
                         "format": "date-time"
+                    },
+                    "discloses_name_publicly": {
+                        "type": "boolean",
+                        "description": "Whether the actor agreed to show their farm name on public crate pages."
                     },
                     "site_id": {
                         "type": [
@@ -4867,6 +5447,7 @@
                     "pseudonym",
                     "verification_status",
                     "verified_at",
+                    "discloses_name_publicly",
                     "site_id",
                     "user_id",
                     "created_at",
@@ -5838,6 +6419,73 @@
                 ],
                 "title": "LoginRequest"
             },
+            "MemberCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/MemberResource"
+                },
+                "title": "MemberCollection"
+            },
+            "MemberResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "initials": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "access_level": {
+                        "type": "string"
+                    },
+                    "role_label": {
+                        "type": "string"
+                    },
+                    "devices_label": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "offline",
+                            "invited"
+                        ]
+                    },
+                    "last_seen_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "initials",
+                    "email",
+                    "phone",
+                    "access_level",
+                    "role_label",
+                    "devices_label",
+                    "status",
+                    "last_seen_at"
+                ],
+                "title": "MemberResource"
+            },
             "MessageBag": {
                 "type": "object",
                 "additionalProperties": {
@@ -6045,6 +6693,72 @@
                     "created_at"
                 ],
                 "title": "OriginResource"
+            },
+            "PublicCrateResource": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "traced": {
+                        "type": "boolean"
+                    },
+                    "facts": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "label": {
+                                    "type": "string"
+                                },
+                                "value": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "label",
+                                "value"
+                            ]
+                        }
+                    },
+                    "journey": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "stage": {
+                                    "type": "string"
+                                },
+                                "title": {
+                                    "type": "string"
+                                },
+                                "detail": {
+                                    "type": "string"
+                                },
+                                "current": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "stage",
+                                "title",
+                                "detail",
+                                "current"
+                            ]
+                        }
+                    },
+                    "privacy_note": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "code",
+                    "traced",
+                    "facts",
+                    "journey",
+                    "privacy_note"
+                ],
+                "title": "PublicCrateResource"
             },
             "SiteCollection": {
                 "type": "array",
@@ -6321,6 +7035,45 @@
                     "value"
                 ],
                 "title": "StoreFactRequest"
+            },
+            "StoreMemberRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "email",
+                        "maxLength": 255
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 24
+                    },
+                    "firstname": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "lastname": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 80
+                    },
+                    "access_level": {
+                        "$ref": "#/components/schemas/AccessLevel"
+                    }
+                },
+                "required": [
+                    "firstname",
+                    "access_level"
+                ],
+                "title": "StoreMemberRequest"
             },
             "StoreOriginRequest": {
                 "type": "object",
@@ -6609,6 +7362,9 @@
                             "null"
                         ],
                         "format": "uuid"
+                    },
+                    "discloses_name_publicly": {
+                        "type": "boolean"
                     }
                 },
                 "title": "UpdateActorRequest"
@@ -6865,6 +7621,25 @@
                 }
             },
             "ModelNotFoundException": {
+                "description": "Not found",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            },
+            "NotFoundHttpException": {
                 "description": "Not found",
                 "content": {
                     "application/json": {

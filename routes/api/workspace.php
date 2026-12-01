@@ -1,0 +1,19 @@
+<?php
+
+use App\Core\Tenancy\Enums\AccessLevel;
+use App\Http\Controllers\Workspace\AccessLogController;
+use App\Http\Controllers\Workspace\MemberController;
+use Illuminate\Support\Facades\Route;
+
+$managers = 'role:'.collect(AccessLevel::registryManagers())->pluck('value')->implode('|');
+
+Route::middleware(['auth:sanctum', 'tenant', $managers])->group(function () {
+    Route::get('members', [MemberController::class, 'index'])->name('members.index');
+    Route::get('access-logs', [AccessLogController::class, 'index'])->name('access-logs.index');
+
+    Route::middleware('role:'.AccessLevel::CLIENT_ADMIN->value)->group(function () {
+        Route::post('members', [MemberController::class, 'store'])->name('members.store');
+        Route::patch('members/{user}', [MemberController::class, 'update'])->name('members.update');
+        Route::delete('members/{user}', [MemberController::class, 'destroy'])->name('members.destroy');
+    });
+});
