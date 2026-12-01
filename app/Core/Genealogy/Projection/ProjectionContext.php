@@ -7,7 +7,7 @@ use App\Core\Genealogy\Enums\EventFlag;
 
 /**
  * One event on its way into the genealogy: the data it carries, the event it replaces (for a
- * correction), the flags found while inspecting it, and the stored event once it exists.
+ * correction), who captured it, the flags found while inspecting it, and the stored event once it exists.
  */
 class ProjectionContext
 {
@@ -27,6 +27,7 @@ class ProjectionContext
         public readonly string $type,
         public readonly array $payload,
         public readonly ?Event $replaces = null,
+        public readonly ?int $userId = null,
     ) {}
 
     public function flag(EventFlag $flag, string $detail): void

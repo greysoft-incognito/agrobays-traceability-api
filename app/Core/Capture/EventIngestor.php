@@ -50,6 +50,7 @@ class EventIngestor
             $envelope['type'] === Event::CORRECTION ? $envelope['payload']['corrected_type'] : $envelope['type'],
             $envelope['type'] === Event::CORRECTION ? $envelope['payload']['corrected_payload'] : $envelope['payload'],
             $replaces,
+            $actorId,
         );
         $projector = $this->projectors->for($context->type);
 
