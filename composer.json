@@ -14,12 +14,14 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "dedoc/scramble": "^0.13.55",
         "laravel-notification-channels/twilio": "^4.2",
         "laravel/framework": "^13.0",
         "laravel/sanctum": "^4.3",
         "laravel/tinker": "^3.0",
         "maatwebsite/excel": "^4.0",
         "matomo/device-detector": "^6.4",
+        "opis/json-schema": "^2.6",
         "predis/predis": "^2.3",
         "spatie/laravel-permission": "^6.16",
         "stripe/stripe-php": "^22.0",
@@ -32,6 +34,7 @@
         "valorin/random": "^1.0"
     },
     "require-dev": {
+        "deptrac/deptrac": "^4.7",
         "fakerphp/faker": "^1.23",
         "laravel/pint": "^1.27",
         "laravel/sail": "^1.69",
