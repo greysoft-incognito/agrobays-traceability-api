@@ -23,4 +23,14 @@ trait ResolvesProfiles
 
         return $definition;
     }
+
+    /**
+     * The newest definition of the workspace's active profile.
+     */
+    protected function activeDefinition(): ?ProfileDefinition
+    {
+        $slug = app(TenantContext::class)->tenant()?->settings->get('active_profile');
+
+        return collect(app(ProfileCatalog::class)->entries())->firstWhere('slug', $slug)?->latest;
+    }
 }
