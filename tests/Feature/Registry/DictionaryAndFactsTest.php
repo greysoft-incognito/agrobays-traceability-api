@@ -85,6 +85,27 @@ class DictionaryAndFactsTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors('key');
     }
 
+    public function test_buyers_and_auditors_cannot_record_facts(): void
+    {
+        Sanctum::actingAs($this->memberOf($this->tenant, AccessLevel::BUYER_AUDITOR));
+
+        $this->postJson('/api/v1/facts', [
+            'subject_type' => 'origin',
+            'subject_id' => $this->farm->id,
+            'key' => 'flock.size',
+            'value' => 1200,
+        ])->assertForbidden();
+
+        Sanctum::actingAs($this->memberOf($this->tenant, AccessLevel::PRODUCER));
+
+        $this->postJson('/api/v1/facts', [
+            'subject_type' => 'origin',
+            'subject_id' => $this->farm->id,
+            'key' => 'flock.size',
+            'value' => 1200,
+        ])->assertCreated();
+    }
+
     public function test_the_current_value_is_the_newest_fact(): void
     {
         foreach ([1200, 1150] as $size) {
