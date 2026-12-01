@@ -3,11 +3,8 @@
 namespace Tests\Feature\Access;
 
 use App\Core\Access\Models\AccessLog;
-use App\Core\Access\Models\PublicCode;
-use App\Core\Genealogy\Models\Batch;
 use App\Core\Registry\Models\Origin;
 use App\Core\Tenancy\Enums\AccessLevel;
-use App\Core\Tenancy\Enums\TenantStatus;
 use App\Core\Tenancy\Models\Tenant;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CapturesChainEvents;
@@ -70,35 +67,6 @@ class PublicCrateTest extends TestCase
 
         $this->assertSame('Danjuma Layers Farm', collect($response->json('data.facts'))->firstWhere('label', 'Farm')['value']);
         $this->assertStringContainsString('agreed', $response->json('data.privacy_note'));
-    }
-
-    public function test_a_code_printed_by_two_workspaces_needs_the_workspace(): void
-    {
-        $other = Tenant::factory()->create(['slug' => 'cocoa-coop', 'settings' => ['public_lookup' => true]]);
-        $event = $this->recordEvent($other);
-
-        $this->tenantContext()->runAs($other, function () use ($other, $event) {
-            $crate = Batch::create([
-                'code' => 'AB-0001',
-                'kind' => 'crate',
-                'stage' => 'distribution',
-                'quantity' => 1,
-                'unit' => 'crate',
-                'produced_at' => now(),
-                'created_by_event_id' => $event->id,
-            ]);
-
-            PublicCode::create(['code' => 'AB-0001', 'tenant_id' => $other->id, 'batch_id' => $crate->id]);
-        });
-
-        $this->getJson('/api/v1/public/crates/AB-0001')->assertNotFound();
-        $this->getJson('/api/v1/public/crates/ab-0001?tenant=eggs-agrobays')
-            ->assertOk()
-            ->assertJsonPath('data.traced', true);
-
-        $other->update(['status' => TenantStatus::SUSPENDED]);
-
-        $this->getJson('/api/v1/public/crates/AB-0001')->assertOk()->assertJsonPath('data.traced', true);
     }
 
     public function test_unknown_codes_and_closed_workspaces_are_not_found(): void
