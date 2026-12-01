@@ -23,19 +23,17 @@ class PublicCrateController extends Controller
      */
     public function show(Request $request, string $code, TenantContext $context, PublicCrateView $view)
     {
-        $entry = PublicCode::query()
-            ->where('code', strtoupper($code))
+        $entries = PublicCode::query()
+            ->published($code, $request->string('tenant')->value() ?: null)
             ->with('tenant')
-            ->limit(10)
-            ->get()
-            ->filter(fn (PublicCode $entry) => $entry->tenant->isActive() && $entry->tenant->settings->get('public_lookup', false))
-            ->when($request->filled('tenant'), fn ($entries) => $entries->filter(fn (PublicCode $entry) => $entry->tenant->slug === $request->string('tenant')->value()));
+            ->limit(2)
+            ->get();
 
-        if ($entry->count() !== 1) {
+        if ($entries->count() !== 1) {
             throw new NotFoundHttpException(__('We could not find a crate with that code.'));
         }
 
-        $entry = $entry->first();
+        $entry = $entries->first();
 
         $crate = $context->runAs($entry->tenant, function () use ($entry, $view) {
             $batch = Batch::with('commodity')->findOrFail($entry->batch_id);
