@@ -4,9 +4,12 @@ namespace App\Core\Capture\Models;
 
 use App\Core\Tenancy\Concerns\BelongsToTenant;
 use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * An immutable record of one real-world action. Rows are append-only at the database level;
@@ -19,6 +22,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $schema_version
  * @property array $payload
  * @property string|null $supersedes
+ * @property string $status
+ * @property array $flags
+ * @property string|null $device_id
+ * @property int|null $actor_id
+ * @property CarbonImmutable $occurred_at
+ * @property CarbonImmutable $recorded_at
  */
 class Event extends Model
 {
@@ -28,6 +37,8 @@ class Event extends Model
     public const CREATED_AT = 'recorded_at';
 
     public const UPDATED_AT = null;
+
+    public const CORRECTION = 'entry.corrected';
 
     protected $fillable = [
         'id',
@@ -83,5 +94,33 @@ class Event extends Model
     public function superseded(): BelongsTo
     {
         return $this->belongsTo(self::class, 'supersedes');
+    }
+
+    public function supersededBy(): HasOne
+    {
+        return $this->hasOne(self::class, 'supersedes');
+    }
+
+    /**
+     * Events no later event replaces.
+     */
+    public function scopeCurrent(Builder $query): void
+    {
+        $query->whereNotExists(fn ($sub) => $sub->selectRaw('1')
+            ->from('events as newer')
+            ->whereColumn('newer.supersedes', 'events.id'));
+    }
+
+    /**
+     * The type whose data this event carries; a correction carries its corrected type.
+     */
+    public function effectiveType(): string
+    {
+        return $this->type === self::CORRECTION ? $this->payload['corrected_type'] : $this->type;
+    }
+
+    public function effectivePayload(): array
+    {
+        return $this->type === self::CORRECTION ? $this->payload['corrected_payload'] : $this->payload;
     }
 }
