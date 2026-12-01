@@ -16,7 +16,7 @@ use Toneflix\ResourceModifier\Services\Json\JsonResource;
 class AuthSessionResource extends JsonResource
 {
     /**
-     * @return array{token: string, expires_at: ?string, abilities: array<int, string>, user: UserResource}
+     * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
@@ -25,6 +25,8 @@ class AuthSessionResource extends JsonResource
             'expires_at' => $this->token->accessToken->expires_at?->toIso8601String(),
             'abilities' => $this->token->accessToken->abilities,
             'user' => new UserResource($this->user),
+            /** The signed-in field actor, present on phone sign in when the user is registered as an actor. */
+            'actor' => $this->when(property_exists($this->resource, 'actor'), fn () => $this->actor ? new FieldActorResource($this->actor) : null),
         ];
     }
 }

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\PhoneLoginController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailPhoneController;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,14 @@ Route::middleware('guest')->prefix('auth')->group(function () {
 
     Route::post('login', [AuthenticatedSessionController::class, 'store'])
         ->name('login');
+
+    Route::post('otp/request', [PhoneLoginController::class, 'request'])
+        ->middleware(['throttle:code-requests'])
+        ->name('auth.otp.request');
+
+    Route::post('otp/verify', [PhoneLoginController::class, 'verify'])
+        ->middleware(['throttle:6,1'])
+        ->name('auth.otp.verify');
 
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
         ->middleware(['throttle:code-requests'])

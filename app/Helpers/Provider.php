@@ -4,6 +4,7 @@ namespace App\Helpers;
 
 use App\Enums\HttpStatus;
 use App\Models\PasswordCodeResets;
+use App\Models\User;
 use App\Services\MessageParser;
 use Carbon\Carbon;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -162,6 +163,13 @@ class Provider
 
                 /** @var Carbon */
                 $datetime = $check->last_attempt;
+            } elseif ($request->route()->getName() === 'auth.otp.request') {
+                $check = User::where('phone', $request->input('phone'))->first();
+
+                $action = 'sign in';
+
+                /** @var Carbon */
+                $datetime = $check?->last_attempt;
             } else {
                 $check = PasswordCodeResets::whereEmail($request?->email)->first();
 
