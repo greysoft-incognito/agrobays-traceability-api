@@ -84,7 +84,9 @@ replaced; batches it created that already moved on are kept and flagged.
 
 Trace shares (`App\Trace\Genealogy\GenealogyQuery`): backward, a parent accounts for its
 link quantity over everything that went into the child; forward, a child receives its link
-quantity over the parent's quantity. Shares multiply along a path and add across paths.
+quantity over the parent's quantity. Shares multiply along a path and add across paths. The walk goes
+one level at a time, adding up shares per batch before going further, so re-blended lots cost
+one query per level rather than one row per path. It stops at 32 levels or 20,000 batches.
 
 ## Access and privacy
 
