@@ -13,6 +13,29 @@ enum AccessLevel: string
     case OPERATOR = 'operator';
 
     /**
+     * Levels that may register and change actors, origins, sites and dictionary keys.
+     *
+     * @return array<int, self>
+     */
+    public static function registryManagers(): array
+    {
+        return [self::CLIENT_ADMIN, self::OPERATOR];
+    }
+
+    public function managesRegistry(): bool
+    {
+        return in_array($this, self::registryManagers(), true);
+    }
+
+    /**
+     * Whether personal details of actors are visible at this level.
+     */
+    public function seesIdentities(): bool
+    {
+        return $this->managesRegistry();
+    }
+
+    /**
      * @return array<int, string>
      */
     public static function values(): array

@@ -77,6 +77,15 @@ return Application::configure(basePath: dirname(__DIR__))
             SubstituteBindings::class,
         ]);
 
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: ResolveTenant::class,
+        );
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: ResolvePlatformTenant::class,
+        );
+
         $middleware->alias([
             'auth' => Authenticate::class,
             'verified' => EnsureEmailIsVerified::class,
