@@ -5321,7 +5321,7 @@
         "/events/sync": {
             "post": {
                 "operationId": "events.sync",
-                "summary": "Record queued events from a device, in order. Each event is stored or refused on its own,\nso one bad entry does not hold back the rest",
+                "summary": "Record queued events from a device, in order. Each event is stored or refused on its own,\nso one bad entry does not hold back the rest. `queued` is how many events the device still\nholds after this push; it feeds the command center's waiting-to-sync count",
                 "tags": [
                     "Sync"
                 ],
@@ -5335,6 +5335,14 @@
                                     "device_id": {
                                         "type": "string",
                                         "maxLength": 128
+                                    },
+                                    "queued": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 1000000
                                     },
                                     "events": {
                                         "type": "array",
