@@ -137,7 +137,7 @@ class LineageSnapshotBuilder
 
     /**
      * Flags on current events that made, or drew from, a batch on the path. Each is attributed
-     * to the earliest path batch the event touched.
+     * to the earliest path batch the event touched, preferring one it drew from over one it made.
      */
     protected function flags(Collection $path): array
     {
@@ -150,6 +150,8 @@ class LineageSnapshotBuilder
             ->selectRaw('distinct on (e.id) e.id, e.type, e.flags, b.code')
             ->orderBy('e.id')
             ->orderBy('b.produced_at')
+            ->orderByRaw('b.created_by_event_id = e.id')
+            ->orderBy('b.code')
             ->limit(self::MAX_FLAGGED_EVENTS)
             ->get();
 
