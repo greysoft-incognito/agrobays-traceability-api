@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Registry;
 
+use App\Core\Registry\Enums\ActorType;
 use App\Core\Registry\Models\Actor;
 use App\Core\Tenancy\TenantContext;
 use Illuminate\Http\Request;
@@ -23,7 +24,8 @@ class ActorResource extends JsonResource
             'id' => $this->id,
             'code' => $this->code,
             'type' => $this->type,
-            'roles' => $this->roles,
+            /** @var array<int, ActorType> */
+            'roles' => $this->roles->values()->all(),
             'pseudonym' => $this->pseudonym,
             'verification_status' => $this->verification_status,
             'site_id' => $this->site_id,
