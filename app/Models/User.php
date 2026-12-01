@@ -126,7 +126,7 @@ class User extends Authenticatable implements WalletOperations
      */
     public function resolveRouteBinding($value, $field = null)
     {
-        return $this->where('id', $value)
+        return $this->when(ctype_digit((string) $value), fn ($query) => $query->where('id', $value))
             ->orWhere('username', $value)
             ->firstOrFail();
     }

@@ -75,7 +75,7 @@ class NotificationTemplate extends Model
     public function resolveRouteBinding($value, $field = null)
     {
         try {
-            return $this->where('id', $value)
+            return $this->when(ctype_digit((string) $value), fn ($query) => $query->where('id', $value))
                 ->orWhere('key', $value)
                 ->firstOrFail();
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $th) {
