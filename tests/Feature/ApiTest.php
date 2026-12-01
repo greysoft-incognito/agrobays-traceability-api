@@ -18,7 +18,7 @@ class ApiTest extends TestCase
             ['*']
         );
 
-        $response = $this->get('/api/user');
+        $response = $this->get('/api/v1/account');
         $response->assertOk();
     }
 
@@ -28,7 +28,7 @@ class ApiTest extends TestCase
     public function testRequestsCanBeRateLimited(): void
     {
         for ($i = 0; $i < 100; $i++) {
-            $response = $this->get('/api/');
+            $response = $this->get('/api/v1/');
         }
         $response->assertTooManyRequests();
     }

@@ -43,6 +43,24 @@ class SyncRoles extends Command
      */
     public function handle()
     {
+        $previousTeam = getPermissionsTeamId();
+
+        if ($this->argument('users') && $previousTeam === null) {
+            setPermissionsTeamId(\App\Core\Tenancy\Models\Tenant::platform()->id);
+        }
+
+        try {
+            return $this->runAction();
+        } finally {
+            setPermissionsTeamId($previousTeam);
+        }
+    }
+
+    /**
+     * Roles assigned without an explicit tenant scope are platform roles held in the Agrobays workspace.
+     */
+    protected function runAction()
+    {
         if ($this->option('admin')) {
             config(['permission-defs.user-model' => \App\Models\User::class]);
             $this->guard = 'admin';
@@ -243,7 +261,9 @@ class SyncRoles extends Command
 
         $roles->each(function ($role) use ($permissionsArray) {
             $exclude = config("permission-defs.exclusions.{$role->name}", []);
-            $role->syncPermissions($permissionsArray->filter(fn($perm) => ! in_array($perm, $exclude)));
+            $role->syncPermissions($permissionsArray->filter(
+                fn($perm) => ! in_array('*', $exclude) && ! in_array($perm, $exclude)
+            ));
         });
 
         $this->info('Roles');

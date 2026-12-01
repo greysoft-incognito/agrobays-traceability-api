@@ -16,15 +16,14 @@ class ConfigTest extends TestCase
         $user = User::first();
 
         $this->artisan('app:sync-roles');
-        $user->syncRoles(config('permission-defs.roles', []));
-        $user->syncPermissions(config('permission-defs.permissions', []));
+        $this->grantPlatformRoles($user);
 
         Sanctum::actingAs(
             $user,
             ['*']
         );
 
-        $response = $this->get('/api/admin/configurations');
+        $response = $this->get('/api/v1/admin/configurations');
 
         $response->assertStatus(200);
     }
@@ -34,15 +33,14 @@ class ConfigTest extends TestCase
         $user = User::first();
 
         $this->artisan('app:sync-roles');
-        $user->syncRoles(config('permission-defs.roles', []));
-        $user->syncPermissions(config('permission-defs.permissions', []));
+        $this->grantPlatformRoles($user);
 
         Sanctum::actingAs(
             $user,
             ['*']
         );
 
-        $response = $this->get('/api/admin/configurations/app_name');
+        $response = $this->get('/api/v1/admin/configurations/app_name');
 
         $response->assertStatus(200);
     }
@@ -52,15 +50,14 @@ class ConfigTest extends TestCase
         $user = User::first();
 
         $this->artisan('app:sync-roles');
-        $user->syncRoles(config('permission-defs.roles', []));
-        $user->syncPermissions(config('permission-defs.permissions', []));
+        $this->grantPlatformRoles($user);
 
         Sanctum::actingAs(
             $user,
             ['*']
         );
 
-        $response = $this->post('/api/admin/configurations', [
+        $response = $this->post('/api/v1/admin/configurations', [
             'app_name' => 'Test App',
         ]);
 

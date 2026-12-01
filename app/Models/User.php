@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
+use App\Core\Tenancy\Concerns\HasTenantMemberships;
 use App\Models\Scopes\NotDeletingUserScope;
 use App\Notifications\SendCode;
 use App\Traits\ModelCanExtend;
@@ -28,6 +29,7 @@ class User extends Authenticatable implements WalletOperations
     use HasApiTokens;
     use HasFactory;
     use HasRoles;
+    use HasTenantMemberships;
     use ManagesWallet;
     use ModelCanExtend;
     use Notifiable;

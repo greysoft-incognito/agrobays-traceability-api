@@ -31,6 +31,23 @@ return [
         'admin',
         'manager',
         'super-admin',
+        'producer',
+        'client_admin',
+        'buyer_auditor',
+        'operator',
+    ],
+    /*
+    |--------------------------------------------------------------------------
+    | Platform Role List
+    |--------------------------------------------------------------------------
+    |
+    | Roles held in the Agrobays platform workspace that grant access to the
+    | platform admin endpoints. Tenant access levels never appear here.
+    */
+    'platform_roles' => [
+        'admin',
+        'manager',
+        'super-admin',
     ],
     /*
     |--------------------------------------------------------------------------
@@ -80,6 +97,10 @@ return [
     'exclusions' => [
         'admin' => ['manage-admins'],
         'manager' => ['manage-admins'],
+        'producer' => ['*'],
+        'buyer_auditor' => ['*'],
+        'client_admin' => ['manage-admins', 'configuration', 'manage-configuration', 'notifications-temps', 'transactions'],
+        'operator' => ['manage-admins', 'transactions'],
     ],
     /*
     |--------------------------------------------------------------------------

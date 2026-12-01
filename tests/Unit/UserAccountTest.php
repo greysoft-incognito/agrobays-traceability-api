@@ -20,7 +20,7 @@ class UserAccountTest extends TestCase
             ['*']
         );
 
-        $response = $this->delete('/api/account/delete', [
+        $response = $this->delete('/api/v1/account/delete', [
             'reason' => fake('En-NG')->sentence,
         ], [
             'X-Requested-With' => 'XMLHttpRequest',
@@ -34,7 +34,7 @@ class UserAccountTest extends TestCase
     {
         $user = User::factory()->create(['deleting_at' => now()]);
 
-        $response = $this->post('/api/auth/login', [
+        $response = $this->post('/api/v1/auth/login', [
             'email' => $user->email,
             'password' => 'password',
         ], [

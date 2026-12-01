@@ -44,7 +44,7 @@ class NotificationsTest extends TestCase
         $user->sendEmailVerificationNotification();
 
         $this->actingAs($user)->put(
-            'api/verify/with-code/email',
+            '/api/v1/verify/with-code/email',
             ['code' => $user->email_verify_code]
         );
 
@@ -63,7 +63,7 @@ class NotificationsTest extends TestCase
         $user->sendEmailVerificationNotification();
 
         $this->actingAs($user)->put(
-            'api/verify/with-code/email',
+            '/api/v1/verify/with-code/email',
             ['code' => $user->email_verify_code]
         );
 
@@ -81,7 +81,7 @@ class NotificationsTest extends TestCase
         $user->sendEmailVerificationNotification();
 
         $this->actingAs($user)->put(
-            'api/verify/with-code/email',
+            '/api/v1/verify/with-code/email',
             ['code' => Url::base64urlEncode($user->email_verify_code.'|'.md5(time()))]
         );
 
@@ -98,7 +98,7 @@ class NotificationsTest extends TestCase
 
         $user->notify(new \Tests\Notifications\TestNotifications());
 
-        $response = $this->actingAs($user)->get('api/account/notifications');
+        $response = $this->actingAs($user)->get('/api/v1/account/notifications');
 
         $response->assertOk();
         Notification::assertSentTo($user, \Tests\Notifications\TestNotifications::class);
@@ -111,7 +111,7 @@ class NotificationsTest extends TestCase
         $user->notify(new \Tests\Notifications\TestNotifications());
 
         $id = $user->notifications()->first()->id;
-        $response = $this->actingAs($user)->delete('api/account/notifications/'.$id);
+        $response = $this->actingAs($user)->delete('/api/v1/account/notifications/'.$id);
 
         $response->assertAccepted();
     }

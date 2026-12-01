@@ -17,10 +17,9 @@ class NotificationTemplatesTest extends TestCase
         $admin = User::factory()->unverified()->create();
 
         $this->artisan('app:sync-roles');
-        $admin->syncRoles(config('permission-defs.roles', []));
-        $admin->syncPermissions(config('permission-defs.permissions', []));
+        $this->grantPlatformRoles($admin);
 
-        $response = $this->actingAs($admin)->get('api/admin/configurations/notifications/templates');
+        $response = $this->actingAs($admin)->get('/api/v1/admin/configurations/notifications/templates');
 
         $response->assertOk();
         $response->assertJsonIsArray('data');
@@ -31,11 +30,10 @@ class NotificationTemplatesTest extends TestCase
         $admin = User::factory()->unverified()->create();
 
         $this->artisan('app:sync-roles');
-        $admin->syncRoles(config('permission-defs.roles', []));
-        $admin->syncPermissions(config('permission-defs.permissions', []));
+        $this->grantPlatformRoles($admin);
 
         $key = array_keys(config('messages'))[0];
-        $response = $this->actingAs($admin)->get('api/admin/configurations/notifications/templates/' . $key);
+        $response = $this->actingAs($admin)->get('/api/v1/admin/configurations/notifications/templates/' . $key);
         $response->assertOk();
     }
 
@@ -44,8 +42,7 @@ class NotificationTemplatesTest extends TestCase
         $admin = User::factory()->unverified()->create();
 
         $this->artisan('app:sync-roles');
-        $admin->syncRoles(config('permission-defs.roles', []));
-        $admin->syncPermissions(config('permission-defs.permissions', []));
+        $this->grantPlatformRoles($admin);
 
         $key = array_keys(config('messages'))[3];
 

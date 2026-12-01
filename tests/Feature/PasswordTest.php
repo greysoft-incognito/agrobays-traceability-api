@@ -14,7 +14,7 @@ class PasswordTest extends TestCase
         $user = User::factory()->unverified()->create();
 
         $response = $this->post(
-            'api/auth/forgot-password',
+            '/api/v1/auth/forgot-password',
             ['email' => $user->email]
         );
 
@@ -26,14 +26,14 @@ class PasswordTest extends TestCase
         $user = User::factory()->unverified()->create();
 
         $this->post(
-            'api/auth/forgot-password',
+            '/api/v1/auth/forgot-password',
             ['email' => $user->email]
         );
 
         $code = PasswordCodeResets::latest()->firstWhere('email', $user->email);
 
         $response = $this->post(
-            'api/auth/reset-password/check-code',
+            '/api/v1/auth/reset-password/check-code',
             ['code' => $code->code]
         );
 
@@ -45,14 +45,14 @@ class PasswordTest extends TestCase
         $user = User::factory()->unverified()->create();
 
         $this->post(
-            'api/auth/forgot-password',
+            '/api/v1/auth/forgot-password',
             ['email' => $user->email]
         );
 
         $code = PasswordCodeResets::latest()->firstWhere('email', $user->email);
 
         $response = $this->post(
-            'api/auth/reset-password/check-code',
+            '/api/v1/auth/reset-password/check-code',
             [
                 'code' => $code->code,
                 'password' => 'password',
@@ -68,14 +68,14 @@ class PasswordTest extends TestCase
         $user = User::factory()->unverified()->create();
 
         $this->post(
-            'api/auth/forgot-password',
+            '/api/v1/auth/forgot-password',
             ['email' => $user->email]
         );
 
         $code = PasswordCodeResets::latest()->firstWhere('email', $user->email);
 
         $response = $this->post(
-            'api/auth/reset-password/check-code',
+            '/api/v1/auth/reset-password/check-code',
             [
                 'code' => Url::base64urlEncode($code->code.'|'.md5(time())),
                 'password' => 'password',

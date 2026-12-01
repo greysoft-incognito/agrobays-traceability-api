@@ -2,6 +2,8 @@
 
 namespace Tests;
 
+use App\Core\Tenancy\Models\Tenant;
+use App\Models\User;
 use Database\Seeders\ConfigurationSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -17,6 +19,21 @@ abstract class TestCase extends BaseTestCase
         if (stripos($this->name(), 'Priority')) {
             $this->markTestSkipped('Temporarily Skipped!');
         }
+    }
+
+    /**
+     * Give a user every platform role and permission in the Agrobays workspace.
+     */
+    protected function grantPlatformRoles(User $user): User
+    {
+        $previous = getPermissionsTeamId();
+
+        setPermissionsTeamId(Tenant::platform()->id);
+        $user->syncRoles(config('permission-defs.platform_roles', []));
+        $user->syncPermissions(config('permission-defs.permissions', []));
+        setPermissionsTeamId($previous);
+
+        return $user->unsetRelation('roles')->unsetRelation('permissions');
     }
 
     /**
