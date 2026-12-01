@@ -2517,7 +2517,8 @@
         "/documents/{document}/download": {
             "get": {
                 "operationId": "documents.download",
-                "summary": "The document as a PDF, or as the JSON package whose SHA-256 is the content hash",
+                "description": "`pdf`, the canonical `json` package whose SHA-256 is the content hash, or a package format of\nthe issuing profile. The document's `downloads` lists them.",
+                "summary": "The document in one of its download formats",
                 "tags": [
                     "Document"
                 ],
@@ -2539,11 +2540,6 @@
                             "type": [
                                 "string",
                                 "null"
-                            ],
-                            "enum": [
-                                "pdf",
-                                "json",
-                                null
                             ]
                         }
                     }
@@ -7259,8 +7255,7 @@
                         "type": "string"
                     },
                     "type": {
-                        "type": "string",
-                        "const": "movement_certificate"
+                        "type": "string"
                     },
                     "type_label": {
                         "type": "string"
@@ -7341,18 +7336,10 @@
                     },
                     "downloads": {
                         "type": "object",
-                        "properties": {
-                            "pdf": {
-                                "type": "string"
-                            },
-                            "json": {
-                                "type": "string"
-                            }
-                        },
-                        "required": [
-                            "pdf",
-                            "json"
-                        ]
+                        "description": "Download path per format: pdf, json and the package formats of the issuing profile.",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
                     }
                 },
                 "required": [
@@ -7592,7 +7579,8 @@
                 "enum": [
                     "actor",
                     "origin",
-                    "batch"
+                    "batch",
+                    "site"
                 ],
                 "title": "FactSubject"
             },

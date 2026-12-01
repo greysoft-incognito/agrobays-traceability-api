@@ -125,6 +125,15 @@ requirement was met. Its content is built from the run's snapshot and numbered p
 and year (`DMC-2026-000001`). The JSON download is the content in canonical form, so its
 SHA-256 equals `content_hash`; the PDF prints both hashes. Runs and documents are append-only.
 
+The snapshot also carries the current events on the path (effective type and payload, with
+every batch they touched), the sites they happened at, the current dictionary facts about the
+path's actors, origins, batches and sites, and each origin's GeoJSON geometry and area. A
+profile that implements `IssuesPackage` stores a data package under `package` in the document
+content and renders extra download formats from it (`downloads` on a document lists them). A
+profile that implements `DeclaresDictionaryKeys` names the facts it reads; `php artisan
+profiles:enable {workspace} {profile} [--active]` adds it to the workspace's `enabled_profiles`
+and creates those keys, owned by the profile. `active_profile` stays the default for lot checks.
+
 ## Module layout
 
 | Namespace | Holds | May depend on |
