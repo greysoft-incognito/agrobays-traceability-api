@@ -28,7 +28,7 @@ php artisan serve
 The app role must not be a superuser or hold `BYPASSRLS`, otherwise row-level security
 is skipped. A test asserts this.
 
-For production, follow [docs/DEPLOY.md](docs/DEPLOY.md).
+For production, follow [docs/DEPLOY.md](docs/DEPLOY.md); day-to-day operations are in [docs/RUNBOOK.md](docs/RUNBOOK.md).
 
 ## Checks
 

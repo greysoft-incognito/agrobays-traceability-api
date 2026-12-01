@@ -11,7 +11,7 @@ client whose data must stay in-country.
 | --- | --- | --- |
 | Web | PHP-FPM behind nginx, document root `public/` | Serves `/api/v1`, `/docs/api`, `/up` |
 | Queue worker | `php artisan queue:work --tries=3 --max-time=3600` | Sends SMS codes and other notifications; later runs sync processing and document generation |
-| Scheduler | `php artisan schedule:run` every minute (cron) | Prunes expired tokens daily |
+| Scheduler | `php artisan schedule:run` every minute (cron) | Prunes expired tokens daily and runs `ops:check` hourly (see [RUNBOOK.md](RUNBOOK.md)) |
 | Database | PostgreSQL 16+ with PostGIS 3.4+ | Managed service recommended, with point-in-time recovery |
 | Redis (optional) | Cache, queue and session store | Use when running more than one web or worker instance |
 
@@ -138,7 +138,9 @@ Do not run `db:seed` on later deploys, except when a release note asks for a spe
 
 ## 8. Checks after each deploy
 
-- `GET /up` returns 200.
+- `GET /up` returns 200. It returns 500 while no profile version is published.
+- `php artisan ops:check` passes.
+- Before go-live, and after a release that changes capture, genealogy or profile rules: `php artisan pilot:rehearse` passes.
 - `GET /api/v1/schemas/events` lists the event schemas.
 - `GET /docs/api.json` matches `docs/openapi.json` at the deployed commit.
 - A test sign-in works: `POST /api/v1/auth/login` for the web, and `POST /api/v1/auth/otp/request` for a field phone. Check that the SMS arrives.
@@ -146,7 +148,7 @@ Do not run `db:seed` on later deploys, except when a release note asks for a spe
 
 ## 9. Backups and recovery
 
-- Turn on automated daily backups with point-in-time recovery on the database (at least 14 days).
+- Turn on automated daily backups with point-in-time recovery on the database (at least 14 days). Without a managed database, use `scripts/backup.sh` (see [RUNBOOK.md](RUNBOOK.md#backups-without-managed-recovery)).
 - Back up `storage/app` (uploaded evidence files) on the same schedule, or put uploads in object storage with versioning.
 - Store `APP_KEY` separately from the database backup, in a secrets manager. A database backup can't be read without it.
 
