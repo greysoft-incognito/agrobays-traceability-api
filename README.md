@@ -102,7 +102,7 @@ append-only `access_logs` table (`GET /api/v1/access-logs`).
 The field app works offline and syncs in two calls:
 
 - `GET /api/v1/sync/bootstrap` returns what the app caches: its actor, the commodity, dictionary keys, origins, open batches with what is left of them, suggested tasks and buyers. Pass the last `cursor` as `since` to get only the origins and batches that changed after it.
-- `POST /api/v1/events/sync` takes up to 100 queued events. It records them in order and returns `accepted`, `flagged`, `duplicate` or `rejected` for each one, so one bad entry never blocks the rest.
+- `POST /api/v1/events/sync` takes up to 100 queued events. It records them in order and returns `accepted`, `flagged`, `duplicate` or `rejected` for each one, so one bad entry never blocks the rest. Send `queued`, the number of events still on the phone after the push, so the command center can show what is waiting to sync.
 
 Each device gets its own blocks of codes from the workspace sequences (`label_ranges` in the bootstrap). A device gets a new block once its user has spent three quarters of the current one. `POST /api/v1/label-codes/reserve` reserves crate label codes for a print run. An `origin.registered` event from the field creates the origin. The origin's owner is the producer named in the event, or else the person who captured it.
 
