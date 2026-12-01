@@ -89,7 +89,8 @@ quantity over the parent's quantity. Shares multiply along a path and add across
 ## Access and privacy
 
 `App\Core\Access\Enums\Disclosure` decides what a viewer sees: client admins and operators
-see names and identities, other members see pseudonyms, and the public crate page
+see names and identities, other members see pseudonyms (no origin names, no raw event payloads,
+no facts about actors), and the public crate page
 (`GET /api/v1/public/crates/{code}`, no sign-in) shows a farm's name only when its actor has
 `discloses_name_publicly`. The public page serves workspaces whose settings have
 `public_lookup: true`; `public_codes` maps crate codes to their workspace.

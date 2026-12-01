@@ -3000,7 +3000,7 @@
         "/facts": {
             "get": {
                 "operationId": "facts.index",
-                "summary": "Facts about one subject. Pass `current=1` for only the newest value per key",
+                "summary": "Facts about one subject. Pass `current=1` for only the newest value per key. Facts about\nactors are personal details, so only members who see identities can read them",
                 "tags": [
                     "Fact"
                 ],
@@ -3131,6 +3131,25 @@
                                         "meta",
                                         "status",
                                         "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Access denied",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
                                         "message"
                                     ]
                                 }
@@ -7457,7 +7476,11 @@
                         ]
                     },
                     "payload": {
-                        "type": "array",
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "description": "The payload as captured, which can name farms and people. Null for members who see pseudonyms.",
                         "items": {}
                     }
                 },
@@ -8525,7 +8548,11 @@
                         "type": "string"
                     },
                     "name": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Null for members who see farms by pseudonym."
                     },
                     "kind": {
                         "$ref": "#/components/schemas/OriginKind"
