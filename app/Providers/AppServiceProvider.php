@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Core\Capture\Schemas\EventSchemaRegistry;
+use App\Core\Tenancy\TenantContext;
+use App\Helpers\Provider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -15,8 +18,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->scoped(\App\Core\Tenancy\TenantContext::class);
-        $this->app->singleton(\App\Core\Capture\Schemas\EventSchemaRegistry::class, fn () => new \App\Core\Capture\Schemas\EventSchemaRegistry(
+        $this->app->scoped(TenantContext::class);
+        $this->app->singleton(EventSchemaRegistry::class, fn () => new EventSchemaRegistry(
             base_path('schemas/events')
         ));
     }
@@ -26,7 +29,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        \App\Helpers\Provider::buildResponseMacros();
+        Provider::buildResponseMacros();
 
         // Force https
         if (config('app.env') === 'production' || config('app.force_https')) {
@@ -37,7 +40,7 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
-        \App\Helpers\Provider::rateLimitCodeRequests();
-        \App\Helpers\Provider::startLogger();
+        Provider::rateLimitCodeRequests();
+        Provider::startLogger();
     }
 }

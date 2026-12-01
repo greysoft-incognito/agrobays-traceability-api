@@ -1,5 +1,9 @@
 <?php
 
+use App\Support\OpenApi\EnvelopeResponseTypeInfer;
+use Dedoc\Scramble\OpenApiVersion;
+use Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy;
+
 return [
     /*
      * Which routes to document. String or array form; use Scramble::routes() for custom selection.
@@ -42,7 +46,7 @@ return [
     /*
      * OpenAPI version of the resulting document.
      */
-    'openapi_version' => \Dedoc\Scramble\OpenApiVersion::V3_1,
+    'openapi_version' => OpenApiVersion::V3_1,
 
     'info' => [
         /*
@@ -175,7 +179,7 @@ return [
     ],
 
     'extensions' => [
-        \App\Support\OpenApi\EnvelopeResponseTypeInfer::class,
+        EnvelopeResponseTypeInfer::class,
     ],
 
     /*
@@ -200,5 +204,5 @@ return [
      *     ],
      * ],
      */
-    'security_strategy' => \Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy::class,
+    'security_strategy' => MiddlewareAuthSecurityStrategy::class,
 ];

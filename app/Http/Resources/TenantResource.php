@@ -2,11 +2,12 @@
 
 namespace App\Http\Resources;
 
+use App\Core\Tenancy\Models\Tenant;
 use Illuminate\Http\Request;
 use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
- * @mixin \App\Core\Tenancy\Models\Tenant
+ * @mixin Tenant
  */
 class TenantResource extends JsonResource
 {

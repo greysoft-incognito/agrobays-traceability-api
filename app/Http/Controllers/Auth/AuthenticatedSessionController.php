@@ -11,6 +11,7 @@ use App\Http\Resources\UserResource;
 use App\Models\User;
 use DeviceDetector\DeviceDetector;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Broadcast;
 
 class AuthenticatedSessionController extends Controller
@@ -94,7 +95,7 @@ class AuthenticatedSessionController extends Controller
     /**
      * Destroy an authenticated session.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(Request $request)
     {
@@ -118,7 +119,7 @@ class AuthenticatedSessionController extends Controller
     /**
      * Destroy all selected authenticated sessions.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroyTokens(Request $request)
     {
@@ -162,7 +163,7 @@ class AuthenticatedSessionController extends Controller
     /**
      * Authenticate the request for channel access.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function broadcastingAuth(Request $request)
     {

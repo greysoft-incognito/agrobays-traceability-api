@@ -4,6 +4,7 @@ namespace Tests\Feature\Tenancy;
 
 use App\Core\Tenancy\Enums\AccessLevel;
 use App\Core\Tenancy\Models\Tenant;
+use App\Models\User;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\InteractsWithTenants;
 use Tests\TestCase;
@@ -50,14 +51,14 @@ class TenantResolutionTest extends TestCase
     {
         Sanctum::actingAs($this->memberOf(Tenant::factory()->suspended()->create()));
 
-        $this->getJson("/api/v1/auth/me")->assertForbidden();
+        $this->getJson('/api/v1/auth/me')->assertForbidden();
     }
 
     public function test_a_user_without_a_tenant_is_refused(): void
     {
-        Sanctum::actingAs(\App\Models\User::factory()->create());
+        Sanctum::actingAs(User::factory()->create());
 
-        $this->getJson("/api/v1/auth/me")->assertForbidden();
+        $this->getJson('/api/v1/auth/me')->assertForbidden();
     }
 
     public function test_login_returns_a_token_and_the_user(): void

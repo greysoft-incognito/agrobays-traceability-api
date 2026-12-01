@@ -2,14 +2,16 @@
 
 namespace App\Http\Resources;
 
+use App\Models\User;
 use Illuminate\Http\Request;
+use Laravel\Sanctum\NewAccessToken;
 use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * A freshly issued API token together with the signed-in user.
  *
- * @property \Laravel\Sanctum\NewAccessToken $token
- * @property \App\Models\User $user
+ * @property NewAccessToken $token
+ * @property User $user
  */
 class AuthSessionResource extends JsonResource
 {

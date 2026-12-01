@@ -2,11 +2,13 @@
 
 namespace App\Console\Commands;
 
+use App\Core\Tenancy\Models\Tenant;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
-use Illuminate\Support\Collection;
 
 class SyncRoles extends Command
 {
@@ -36,7 +38,7 @@ class SyncRoles extends Command
      */
     protected $description = 'Command description';
 
-    protected string|null $guard = null;
+    protected ?string $guard = null;
 
     /**
      * Execute the console command.
@@ -46,7 +48,7 @@ class SyncRoles extends Command
         $previousTeam = getPermissionsTeamId();
 
         if ($this->argument('users') && $previousTeam === null) {
-            setPermissionsTeamId(\App\Core\Tenancy\Models\Tenant::platform()->id);
+            setPermissionsTeamId(Tenant::platform()->id);
         }
 
         try {
@@ -97,9 +99,9 @@ class SyncRoles extends Command
             ["\n", "\t", '  '],
             ["\n ", '', ''],
             'You have not specified any roles or permissions.
-            Do you want to remove all roles from the user(s) ' .
+            Do you want to remove all roles from the user(s) '.
                 (! $supes
-                    ? '(This excludes the "' . config('permission-defs.super-admin-role', 'super-admin') . ' role)?'
+                    ? '(This excludes the "'.config('permission-defs.super-admin-role', 'super-admin').' role)?'
                     : ''
                 )
         );
@@ -127,14 +129,14 @@ class SyncRoles extends Command
         }
 
         $users->each(function ($user) use ($roles, $permissions) {
-            $roles->each(fn($role) => $user->removeRole($role));
-            $permissions->each(fn($permission) => $user->revokePermissionTo($permission));
+            $roles->each(fn ($role) => $user->removeRole($role));
+            $permissions->each(fn ($permission) => $user->revokePermissionTo($permission));
         });
 
         $this->info('Roles');
         $this->table(
             ['ID', 'Name', 'Gaurds', 'Roles'],
-            $users->map(fn($user) => [
+            $users->map(fn ($user) => [
                 $user->id,
                 $user->firstname,
                 $user->roles->pluck('guard_name')->implode(', '),
@@ -146,7 +148,7 @@ class SyncRoles extends Command
         $this->info('Permissions');
         $this->table(
             ['ID', 'Name', 'Gaurds', 'Permissions'],
-            $users->map(fn($user) => [
+            $users->map(fn ($user) => [
                 $user->id,
                 $user->firstname,
                 $user->roles->pluck('guard_name')->implode(', '),
@@ -172,9 +174,9 @@ class SyncRoles extends Command
             ["\n", "\t", '  '],
             ["\n ", '', ''],
             'You have not specified any roles or permissions.
-            Do you want to assign all roles to the user(s) ' .
+            Do you want to assign all roles to the user(s) '.
                 (! $supes
-                    ? '(This excludes the "' . config('permission-defs.super-admin-role', 'super-admin') . ' role)?'
+                    ? '(This excludes the "'.config('permission-defs.super-admin-role', 'super-admin').' role)?'
                     : ''
                 )
         );
@@ -185,21 +187,21 @@ class SyncRoles extends Command
                 $roles = Role::whereNotIn(
                     'name',
                     ! $supes ? [config('permission-defs.super-admin-role', 'super-admin')] : []
-                )->when($this->guard, fn($q) => $q->where('guard_name', $this->guard))->get();
+                )->when($this->guard, fn ($q) => $q->where('guard_name', $this->guard))->get();
             } else {
                 $this->error('No roles or permissions were specified. Exiting...');
 
                 return;
             }
         } elseif (! empty($roles)) {
-            $roles = Role::where(fn($q) => $q->whereIn('name', $roles)->orWhereIn('id', $roles))
-                ->when($this->guard, fn($q) => $q->where('guard_name', $this->guard))
+            $roles = Role::where(fn ($q) => $q->whereIn('name', $roles)->orWhereIn('id', $roles))
+                ->when($this->guard, fn ($q) => $q->where('guard_name', $this->guard))
                 ->get();
         }
 
         if (! empty($permissions)) {
-            $permissions = Permission::where(fn($q) => $q->whereIn('name', $permissions)->orWhereIn('id', $permissions))
-                ->when($this->guard, fn($q) => $q->where('guard_name', $this->guard))
+            $permissions = Permission::where(fn ($q) => $q->whereIn('name', $permissions)->orWhereIn('id', $permissions))
+                ->when($this->guard, fn ($q) => $q->where('guard_name', $this->guard))
                 ->get();
         }
 
@@ -211,7 +213,7 @@ class SyncRoles extends Command
         $this->info('Roles');
         $this->table(
             ['ID', 'Name', 'Gaurds', 'Roles'],
-            $users->map(fn($user) => [
+            $users->map(fn ($user) => [
                 $user->id,
                 $user->firstname,
                 $user->roles->pluck('guard_name')->implode(', '),
@@ -223,7 +225,7 @@ class SyncRoles extends Command
         $this->info('Permissions');
         $this->table(
             ['ID', 'Name', 'Gaurds', 'Permissions'],
-            $users->map(fn($user) => [
+            $users->map(fn ($user) => [
                 $user->id,
                 $user->firstname,
                 $user->roles->pluck('guard_name')->implode(', '),
@@ -253,8 +255,8 @@ class SyncRoles extends Command
         $rolesArray = collect(config('permission-defs.roles', []));
         $permissionsArray = collect(config('permission-defs.permissions', []));
 
-        $rolesArray->each(fn($role) => Role::findOrCreate($role, $this->guard));
-        $permissionsArray->each(fn($role) => Permission::findOrCreate($role, $this->guard));
+        $rolesArray->each(fn ($role) => Role::findOrCreate($role, $this->guard));
+        $permissionsArray->each(fn ($role) => Permission::findOrCreate($role, $this->guard));
 
         $roles = Role::withCount('permissions')->get();
         $permissions = Permission::get();
@@ -262,33 +264,33 @@ class SyncRoles extends Command
         $roles->each(function ($role) use ($permissionsArray) {
             $exclude = config("permission-defs.exclusions.{$role->name}", []);
             $role->syncPermissions($permissionsArray->filter(
-                fn($perm) => ! in_array('*', $exclude) && ! in_array($perm, $exclude)
+                fn ($perm) => ! in_array('*', $exclude) && ! in_array($perm, $exclude)
             ));
         });
 
         $this->info('Roles');
         $this->table(
             ['ID', 'Name', 'Gaurd', 'Permissions'],
-            $roles->map(fn($role) => $role->only('id', 'name', 'guard_name', 'permissions_count'))
+            $roles->map(fn ($role) => $role->only('id', 'name', 'guard_name', 'permissions_count'))
         );
 
         $this->newLine();
         $this->info('Permissions');
         $this->table(
             ['ID', 'Name', 'Gaurd'],
-            $permissions->map(fn($perm) => $perm->only('id', 'name', 'guard_name'))
+            $permissions->map(fn ($perm) => $perm->only('id', 'name', 'guard_name'))
         );
     }
 
     public function show(): void
     {
-        /** @var \Illuminate\Database\Eloquent\Builder<\App\Models\User> */
+        /** @var Builder<\App\Models\User> */
         $query = app(config('permission-defs.user-model', []))->query();
 
         $admins = $query
-            ->whereDoesntHave('roles', fn($q) => $q->whereName('admin'))
-            ->whereDoesntHave('roles', fn($q) => $q->whereName('super-admin'))
-            ->where(fn($q) => $q->whereHas('roles')->orWhereHas('permissions'))
+            ->whereDoesntHave('roles', fn ($q) => $q->whereName('admin'))
+            ->whereDoesntHave('roles', fn ($q) => $q->whereName('super-admin'))
+            ->where(fn ($q) => $q->whereHas('roles')->orWhereHas('permissions'))
             ->with('roles')
             ->get();
 
@@ -296,7 +298,7 @@ class SyncRoles extends Command
         $this->table(
             ['ID', 'Name', 'Email', 'Roles', 'Permissions'],
             $admins
-                ->map(fn($user) => $user->only('id', 'fullname', 'email', 'roles', 'permissions'))
+                ->map(fn ($user) => $user->only('id', 'fullname', 'email', 'roles', 'permissions'))
                 ->map(function ($user) {
                     $user['roles'] = $user['roles'] instanceof Collection
                         ? $user['roles']->pluck('name')->join(', ')
@@ -315,8 +317,8 @@ class SyncRoles extends Command
             $this->newLine();
 
             $sadmins = User::query()
-                ->whereHas('roles', fn($q) => $q->whereName('super-admin')->orWhere('name', 'admin'))
-                ->where(fn($q) => $q->whereHas('roles')->orWhereHas('permissions'))
+                ->whereHas('roles', fn ($q) => $q->whereName('super-admin')->orWhere('name', 'admin'))
+                ->where(fn ($q) => $q->whereHas('roles')->orWhereHas('permissions'))
                 ->with('roles')
                 ->get();
 
@@ -324,7 +326,7 @@ class SyncRoles extends Command
             $this->table(
                 ['ID', 'Name', 'Email', 'Roles', 'Permissions'],
                 $sadmins
-                    ->map(fn($user) => $user->only('id', 'fullname', 'email', 'roles', 'permissions'))
+                    ->map(fn ($user) => $user->only('id', 'fullname', 'email', 'roles', 'permissions'))
                     ->map(function ($user) {
                         $user['roles'] = $user['roles'] instanceof Collection
                             ? $user['roles']->pluck('name')->join(', ')

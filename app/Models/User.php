@@ -9,8 +9,10 @@ use App\Models\Scopes\NotDeletingUserScope;
 use App\Notifications\SendCode;
 use App\Traits\ModelCanExtend;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
+use Illuminate\Database\Eloquent\Casts\AsCollection;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -96,8 +98,8 @@ class User extends Authenticatable implements WalletOperations
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'data' => \Illuminate\Database\Eloquent\Casts\AsCollection::class,
-            'access_data' => \Illuminate\Database\Eloquent\Casts\AsCollection::class,
+            'data' => AsCollection::class,
+            'access_data' => AsCollection::class,
             'last_seen' => 'datetime',
             'deleting_at' => 'datetime',
             'last_attempt' => 'datetime',
@@ -124,7 +126,7 @@ class User extends Authenticatable implements WalletOperations
      * Retrieve the model for a bound value.
      *
      * @param  string|null  $field
-     * @return \Illuminate\Database\Eloquent\Model|null
+     * @return Model|null
      */
     public function resolveRouteBinding($value, $field = null)
     {
@@ -141,7 +143,7 @@ class User extends Authenticatable implements WalletOperations
     protected function fullname(): Attribute
     {
         return Attribute::make(
-            get: fn() => collect([$this->firstname, $this->lastname])->join(' '),
+            get: fn () => collect([$this->firstname, $this->lastname])->join(' '),
         );
     }
 
@@ -218,8 +220,8 @@ class User extends Authenticatable implements WalletOperations
     protected function userData(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->data,
-            set: fn($value) => is_array($value)
+            get: fn () => $this->data,
+            set: fn ($value) => is_array($value)
                 ? json_encode($value, JSON_FORCE_OBJECT)
                 : $value,
         );

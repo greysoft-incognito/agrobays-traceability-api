@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Collection;
 
 /**
  * A licensed client workspace. Every tenant-owned row carries its id and is isolated by row-level security.
@@ -18,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string $name
  * @property string $slug
  * @property TenantStatus $status
- * @property \Illuminate\Support\Collection $settings
+ * @property Collection $settings
  */
 #[UseFactory(TenantFactory::class)]
 class Tenant extends Model

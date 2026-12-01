@@ -14,7 +14,6 @@ class Access
      * Check and authorise the admin
      *
      * @param  Permission|array<int,Permission>  $permission
-     * @param  ?User  $admin
      * @param  mixed  ...$params
      * @return void
      */
@@ -33,7 +32,6 @@ class Access
      * Check and authorise the admin
      *
      * @param  Permission|array<int,Permission>  $permission
-     * @param  ?User  $admin
      * @param  mixed  ...$params
      * @return void
      */
@@ -82,13 +80,13 @@ class Access
             ?User $admin,
             array $permissions = []
         ) use ($canReadOnly) {
-            /** @var \App\Enums\Permission[] $permissions */
+            /** @var Permission[] $permissions */
             if (! dbconfig('enable_admin_permission_middleware') || (app()->runningInConsole() && ! app()->isProduction())) {
                 return Response::allow();
             }
 
             return $admin && (
-                $admin->hasAnyPermission(collect($permissions)->map(fn($e) => $e->value)->toArray()) ||
+                $admin->hasAnyPermission(collect($permissions)->map(fn ($e) => $e->value)->toArray()) ||
                 $canReadOnly($admin))
                 ? Response::allow()
                 : Response::deny('Access denied. Insufficient permissions.', HttpStatus::FORBIDDEN->value);
