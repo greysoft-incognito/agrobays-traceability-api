@@ -8,12 +8,10 @@ use App\Core\Assurance\Models\ProfileVersion;
 use App\Core\Assurance\Models\ValidationRun;
 use App\Core\Genealogy\Enums\BatchKind;
 use App\Core\Genealogy\Models\Batch;
-use App\Core\Tenancy\TenantContext;
 use App\Enums\HttpStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Assurance\LotValidationCollection;
 use App\Http\Resources\Assurance\ValidationRunResource;
-use App\Profiles\ProfileCatalog;
 use App\Trace\Assurance\ProfilePublisher;
 use App\Trace\Assurance\ProfileValidator;
 use Illuminate\Http\Request;
@@ -69,13 +67,13 @@ class ValidationRunController extends Controller
      * Graded lots, newest first, each checked as it stands now against `profile_version_id`
      * (default: the latest version of this workspace's profile). Nothing is recorded.
      */
-    public function lots(Request $request, ProfileValidator $validator, ProfileCatalog $catalog, ProfilePublisher $publisher)
+    public function lots(Request $request, ProfileValidator $validator, ProfilePublisher $publisher)
     {
         $request->validate(['profile_version_id' => ['nullable', 'uuid', Rule::exists(ProfileVersion::class, 'id')]]);
 
         $version = $request->filled('profile_version_id')
             ? ProfileVersion::findOrFail($request->input('profile_version_id'))
-            : $this->activeVersion($catalog, $publisher);
+            : $this->activeVersion($publisher);
         $definition = $this->definitionFor($version, 'profile_version_id');
 
         $lots = Batch::query()
@@ -96,10 +94,9 @@ class ValidationRunController extends Controller
             ?? throw ValidationException::withMessages(['batch_code' => __('No batch with this code exists in this workspace.')]);
     }
 
-    protected function activeVersion(ProfileCatalog $catalog, ProfilePublisher $publisher): ProfileVersion
+    protected function activeVersion(ProfilePublisher $publisher): ProfileVersion
     {
-        $slug = app(TenantContext::class)->tenant()?->settings->get('active_profile');
-        $latest = collect($catalog->entries())->firstWhere('slug', $slug)?->latest;
+        $latest = $this->activeDefinition();
 
         return ($latest ? $publisher->find($latest) : null)
             ?? throw ValidationException::withMessages(['profile_version_id' => __('This workspace has no active profile. Pass a profile version.')]);
