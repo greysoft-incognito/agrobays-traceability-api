@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\EnsureEmailIsVerified;
+use App\Http\Middleware\LimitQueryTime;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\ResolvePlatformTenant;
 use App\Http\Middleware\ResolveTenant;
@@ -70,6 +71,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 Request::HEADER_X_FORWARDED_PROTO |
                 Request::HEADER_X_FORWARDED_AWS_ELB
         );
+
+        $middleware->api(prepend: [
+            LimitQueryTime::class,
+        ]);
 
         $middleware->api(append: [
             EnsureFrontendRequestsAreStateful::class,

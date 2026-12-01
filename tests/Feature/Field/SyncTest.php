@@ -9,6 +9,7 @@ use App\Core\Registry\Models\Actor;
 use App\Core\Registry\Models\Origin;
 use App\Core\Tenancy\Enums\AccessLevel;
 use App\Core\Tenancy\Models\Tenant;
+use App\Helpers\Provider;
 use App\Models\User;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CapturesChainEvents;
@@ -113,6 +114,16 @@ class SyncTest extends TestCase
             ->assertJsonPath('data.tasks', []);
 
         $this->assertSame($response->json('data.label_ranges'), $again->json('data.label_ranges'));
+    }
+
+    public function test_bootstrap_stops_at_the_field_download_limit(): void
+    {
+        Provider::config(['field_download_limit' => 50]);
+        $this->tenantContext()->runAs($this->tenant, fn () => Origin::factory()->count(50)->create());
+
+        $this->getJson('/api/v1/sync/bootstrap', ['X-Device-Id' => 'phone-1'])
+            ->assertOk()
+            ->assertJsonCount(50, 'data.origins');
     }
 
     public function test_a_device_gets_a_new_block_once_most_of_its_codes_are_spent(): void

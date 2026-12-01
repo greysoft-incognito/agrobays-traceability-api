@@ -45,7 +45,9 @@ class ConfigurationController extends Controller
         Permission::MANAGE_CONFIGURATION->authorize();
 
         $rules = Configuration::all()->mapWithKeys(function ($conf) {
-            return [$conf->key => ['nullable', $conf->type]];
+            $bounds = $conf->type === 'numeric' && $conf->max !== null ? ['min:0', "max:{$conf->max}"] : [];
+
+            return [$conf->key => ['nullable', $conf->type, ...$bounds]];
         })->toArray();
 
         $valid = $this->validate($request, $rules);
