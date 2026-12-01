@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Helpers\Provider;
 use App\Models\PasswordCodeResets;
 use App\Models\User;
 use Illuminate\Foundation\Testing\WithFaker;
@@ -31,8 +32,23 @@ class AuthenticationTest extends TestCase
         $this->assertArrayHasKey('email', $response->collect('errors'));
     }
 
-    public function test_user_can_register(): void
+    public function test_sign_ups_are_closed_by_default(): void
     {
+        $this->postJson('/api/v1/auth/register', [
+            'email' => 'new.person@example.com',
+            'firstname' => 'New',
+            'lastname' => 'Person',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertForbidden();
+
+        $this->assertDatabaseMissing('users', ['email' => 'new.person@example.com']);
+    }
+
+    public function test_user_can_register_when_sign_ups_are_open(): void
+    {
+        Provider::config(['registration_open' => true]);
+
         $response = $this->withCredentials()
             ->post(
                 '/api/v1/auth/register/',

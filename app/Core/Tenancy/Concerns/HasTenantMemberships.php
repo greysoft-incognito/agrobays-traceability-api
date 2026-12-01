@@ -63,6 +63,17 @@ trait HasTenantMemberships
         return $tenant !== null && (bool) $this->accessLevelIn($tenant)?->seesIdentities();
     }
 
+    /**
+     * Whether this user holds a platform role in the Agrobays workspace.
+     */
+    public function isPlatformAdmin(): bool
+    {
+        return $this->withinTenantRoles(
+            Tenant::platform(),
+            fn () => $this->hasAnyRole(config('permission-defs.platform_roles', []))
+        );
+    }
+
     public function accessLevelIn(Tenant $tenant): ?AccessLevel
     {
         return $this->withinTenantRoles(

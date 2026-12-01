@@ -49,6 +49,8 @@ class UserResource extends ApiResource
             'deleting_at' => $this->whenNotNull($this->deleting_at),
             'last_attempt' => $this->last_attempt,
             $this->mergeWhen($previleged, fn () => [
+                /** Whether the user may change platform settings and manage all accounts. */
+                'platform_admin' => $this->isPlatformAdmin(),
                 'roles' => $this->getRoleNames(),
                 'permissions' => $permissions,
             ]),

@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class RegisteredUserController extends Controller
 {
@@ -26,6 +27,10 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request)
     {
+        if (! Provider::config('registration_open', false)) {
+            throw new AccessDeniedHttpException(__('Sign-ups are closed. Ask a workspace admin to add you.'));
+        }
+
         $this->validate($request, [
             'name' => ['required_without:firstname', 'string', 'max:255'],
             'email' => ['required_without:phone', 'string', 'email', 'max:255', 'unique:users,email'],
