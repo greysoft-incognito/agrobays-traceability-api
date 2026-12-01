@@ -1,0 +1,12 @@
+{
+  "dispatch_code": "DS-0001",
+  "crate_codes": [
+    "AB-0001",
+    "AB-0002"
+  ],
+  "vehicle_ref": "VAN-01",
+  "destination": {
+    "buyer_ref": "BUY-0007",
+    "address": "12 Ahmadu Bello Way, Kaduna"
+  }
+}

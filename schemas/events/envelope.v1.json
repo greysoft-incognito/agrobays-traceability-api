@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agrobays.com/schemas/events/envelope.v1.json",
+  "title": "Event envelope",
+  "description": "Every captured event, online or synced from a device. Idempotent on id.",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "stage",
+    "schema_version",
+    "occurred_at",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Client-generated UUIDv7."
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "origin.registered",
+        "production.recorded",
+        "harvest.collected",
+        "lot.received",
+        "storage.recorded",
+        "lot.graded",
+        "crates.packed",
+        "labels.printed",
+        "dispatch.sent",
+        "crate.assigned",
+        "entry.corrected"
+      ]
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "origin",
+        "production",
+        "harvest",
+        "aggregation",
+        "storage",
+        "processing",
+        "distribution",
+        "buyer"
+      ]
+    },
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Device time when the action happened."
+    },
+    "actor_id": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "site_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 64
+    },
+    "batch_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "common.v1.json#/$defs/code"
+      },
+      "default": []
+    },
+    "supersedes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}

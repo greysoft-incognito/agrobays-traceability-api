@@ -1,0 +1,72 @@
+{
+  "envelope": "envelope.v1.json",
+  "common": "common.v1.json",
+  "events": [
+    {
+      "type": "origin.registered",
+      "stage": "origin",
+      "version": 1,
+      "file": "origin.registered.v1.json"
+    },
+    {
+      "type": "production.recorded",
+      "stage": "production",
+      "version": 1,
+      "file": "production.recorded.v1.json"
+    },
+    {
+      "type": "harvest.collected",
+      "stage": "harvest",
+      "version": 1,
+      "file": "harvest.collected.v1.json"
+    },
+    {
+      "type": "lot.received",
+      "stage": "aggregation",
+      "version": 1,
+      "file": "lot.received.v1.json"
+    },
+    {
+      "type": "storage.recorded",
+      "stage": "storage",
+      "version": 1,
+      "file": "storage.recorded.v1.json"
+    },
+    {
+      "type": "lot.graded",
+      "stage": "processing",
+      "version": 1,
+      "file": "lot.graded.v1.json"
+    },
+    {
+      "type": "crates.packed",
+      "stage": "distribution",
+      "version": 1,
+      "file": "crates.packed.v1.json"
+    },
+    {
+      "type": "labels.printed",
+      "stage": "distribution",
+      "version": 1,
+      "file": "labels.printed.v1.json"
+    },
+    {
+      "type": "dispatch.sent",
+      "stage": "distribution",
+      "version": 1,
+      "file": "dispatch.sent.v1.json"
+    },
+    {
+      "type": "crate.assigned",
+      "stage": "buyer",
+      "version": 1,
+      "file": "crate.assigned.v1.json"
+    },
+    {
+      "type": "entry.corrected",
+      "stage": null,
+      "version": 1,
+      "file": "entry.corrected.v1.json"
+    }
+  ]
+}

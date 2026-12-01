@@ -16,6 +16,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(\App\Core\Tenancy\TenantContext::class);
+        $this->app->singleton(\App\Core\Capture\Schemas\EventSchemaRegistry::class, fn () => new \App\Core\Capture\Schemas\EventSchemaRegistry(
+            base_path('schemas/events')
+        ));
     }
 
     /**

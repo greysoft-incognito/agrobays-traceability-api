@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agrobays.com/schemas/events/production.recorded.v1.json",
+  "title": "production.recorded payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "origin_code",
+    "facts"
+  ],
+  "properties": {
+    "origin_code": {
+      "$ref": "common.v1.json#/$defs/code"
+    },
+    "facts": {
+      "$ref": "common.v1.json#/$defs/facts"
+    }
+  },
+  "x-stage": "production"
+}
