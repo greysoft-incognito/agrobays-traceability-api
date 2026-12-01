@@ -28,7 +28,13 @@ class ActorResource extends JsonResource
             'roles' => $this->roles->values()->all(),
             'pseudonym' => $this->pseudonym,
             'verification_status' => $this->verification_status,
+            'verified_at' => $this->verified_at,
             'site_id' => $this->site_id,
+            'site' => $this->whenLoaded('site', fn () => $this->site ? [
+                'id' => $this->site->id,
+                'code' => $this->site->code,
+                'name' => $this->site->name,
+            ] : null),
             'user_id' => $this->user_id,
             'identity' => $this->when($seesIdentity, fn () => [
                 'legal_name' => $this->identity?->legal_name,

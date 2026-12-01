@@ -491,7 +491,17 @@
                                             "type": "string"
                                         },
                                         "data": {
-                                            "$ref": "#/components/schemas/ActorResource"
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ActorResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "site"
+                                                    ]
+                                                }
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -559,7 +569,17 @@
                                             "type": "string"
                                         },
                                         "data": {
-                                            "$ref": "#/components/schemas/ActorResource"
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ActorResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "site"
+                                                    ]
+                                                }
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -4719,7 +4739,17 @@
             "ActorCollection": {
                 "type": "array",
                 "items": {
-                    "$ref": "#/components/schemas/ActorResource"
+                    "allOf": [
+                        {
+                            "$ref": "#/components/schemas/ActorResource"
+                        },
+                        {
+                            "type": "object",
+                            "required": [
+                                "site"
+                            ]
+                        }
+                    ]
                 },
                 "title": "ActorCollection"
             },
@@ -4747,10 +4777,39 @@
                     "verification_status": {
                         "$ref": "#/components/schemas/VerificationStatus"
                     },
+                    "verified_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
                     "site_id": {
                         "type": [
                             "string",
                             "null"
+                        ]
+                    },
+                    "site": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "code": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "code",
+                            "name"
                         ]
                     },
                     "user_id": {
@@ -4807,6 +4866,7 @@
                     "roles",
                     "pseudonym",
                     "verification_status",
+                    "verified_at",
                     "site_id",
                     "user_id",
                     "created_at",

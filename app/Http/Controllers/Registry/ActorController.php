@@ -23,7 +23,7 @@ class ActorController extends Controller
     public function index(Request $request)
     {
         $actors = Actor::query()
-            ->with('identity')
+            ->with(['identity', 'site'])
             ->when($request->string('type')->value(), fn ($q, $type) => $q->where('type', $type))
             ->when($request->string('verification_status')->value(), fn ($q, $status) => $q->where('verification_status', $status))
             ->when($request->string('search')->value(), fn ($q, $term) => $q->where(fn ($q) => $q
@@ -64,7 +64,7 @@ class ActorController extends Controller
 
     public function show(Actor $actor)
     {
-        return Provider::response()->success(new ActorResource($actor->load('identity')), HttpStatus::OK, [
+        return Provider::response()->success(new ActorResource($actor->load(['identity', 'site'])), HttpStatus::OK, [
             'message' => HttpStatus::message(HttpStatus::OK),
         ]);
     }
@@ -76,7 +76,7 @@ class ActorController extends Controller
     {
         $actor->update($request->validated());
 
-        return Provider::response()->success(new ActorResource($actor->load('identity')), HttpStatus::ACCEPTED, [
+        return Provider::response()->success(new ActorResource($actor->load(['identity', 'site'])), HttpStatus::ACCEPTED, [
             'message' => __('Actor updated.'),
         ]);
     }

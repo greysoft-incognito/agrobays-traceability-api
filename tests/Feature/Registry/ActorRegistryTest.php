@@ -92,7 +92,11 @@ class ActorRegistryTest extends TestCase
         $this->patchJson("/api/v1/actors/{$actor->id}", ['verification_status' => 'verified', 'roles' => ['producer', 'aggregator']])
             ->assertStatus(202)
             ->assertJsonPath('data.verification_status', 'verified')
-            ->assertJsonPath('data.roles', ['producer', 'aggregator']);
+            ->assertJsonPath('data.roles', ['producer', 'aggregator'])
+            ->assertJsonPath('data.verified_at', fn ($at) => $at !== null);
+
+        $this->patchJson("/api/v1/actors/{$actor->id}", ['verification_status' => 'rejected'])
+            ->assertJsonPath('data.verified_at', null);
     }
 
     public function test_list_pages_are_capped(): void
