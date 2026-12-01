@@ -8,6 +8,7 @@ use App\Core\Dictionary\Models\Fact;
 use App\Core\Genealogy\Models\Batch;
 use App\Core\Registry\Models\Actor;
 use App\Core\Registry\Models\Origin;
+use App\Core\Registry\Models\Site;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -75,6 +76,7 @@ class FactRecorder
             FactSubject::ACTOR => Actor::whereKey($id)->exists(),
             FactSubject::ORIGIN => Origin::withoutGlobalScope('geojson')->whereKey($id)->exists(),
             FactSubject::BATCH => Batch::whereKey($id)->exists(),
+            FactSubject::SITE => Site::whereKey($id)->exists(),
         };
     }
 

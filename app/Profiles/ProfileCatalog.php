@@ -4,6 +4,7 @@ namespace App\Profiles;
 
 use App\Profiles\DomesticMovement\DomesticMovementV1;
 use App\Trace\Assurance\Contracts\ProfileDefinition;
+use App\Trace\Assurance\DocumentFormats;
 
 /**
  * Every destination profile the platform knows: the built versions and the ones still planned.
@@ -42,5 +43,15 @@ class ProfileCatalog
     {
         return collect($this->definitions())
             ->first(fn (ProfileDefinition $definition) => $definition->slug() === $slug && $definition->version() === $version);
+    }
+
+    /**
+     * Download formats of a document issued by a profile version, whether or not a workspace still enables it.
+     *
+     * @param  array{slug: string, version: string}  $profileVersion
+     */
+    public function documentFormats(array $profileVersion): DocumentFormats
+    {
+        return new DocumentFormats($this->definition($profileVersion['slug'], $profileVersion['version']));
     }
 }
