@@ -27,7 +27,7 @@ class ProfileVersionResource extends ApiResource
             'status' => 'published',
             'published_at' => $this->published_at,
             'locked' => true,
-            /** @var array{identity: string, minimum_data: string, rules: array<int, string>, output: string, submission: string} */
+            /** @var array{identity: string, minimum_data: string, rules: array<int, string>, output: string, submission: string, sources?: array<string, string>, advisor_review?: array<int, string>} */
             'contract' => $this->contract,
         ];
     }

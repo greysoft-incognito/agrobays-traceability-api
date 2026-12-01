@@ -3,6 +3,7 @@
 namespace App\Profiles;
 
 use App\Profiles\DomesticMovement\DomesticMovementV1;
+use App\Profiles\EuDeforestation\EuDeforestationV1;
 use App\Trace\Assurance\Contracts\ProfileDefinition;
 use App\Trace\Assurance\DocumentFormats;
 
@@ -18,7 +19,7 @@ class ProfileCatalog
      */
     public function definitions(): array
     {
-        return [new DomesticMovementV1];
+        return [new DomesticMovementV1, new EuDeforestationV1];
     }
 
     /**
@@ -34,7 +35,6 @@ class ProfileCatalog
 
         return [
             ...$built,
-            new CatalogEntry('eu-deforestation', 'EU Deforestation-focused', __('Plot geolocation, production date, legality evidence. Not relevant to eggs.'), plannedFor: __('Phase 3')),
             new CatalogEntry('us-food-safety', 'US Food-safety-focused', __('Lot codes and key data captured at each tracking event.'), plannedFor: __('Phase 3')),
         ];
     }

@@ -8702,6 +8702,18 @@
                             },
                             "submission": {
                                 "type": "string"
+                            },
+                            "sources": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": "string"
+                                }
+                            },
+                            "advisor_review": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
                             }
                         },
                         "required": [
