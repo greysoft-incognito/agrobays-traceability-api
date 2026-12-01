@@ -29,6 +29,8 @@ class ActorResource extends JsonResource
             'pseudonym' => $this->pseudonym,
             'verification_status' => $this->verification_status,
             'verified_at' => $this->verified_at,
+            /** Whether the actor agreed to show their farm name on public crate pages. */
+            'discloses_name_publicly' => $this->discloses_name_publicly,
             'site_id' => $this->site_id,
             'site' => $this->whenLoaded('site', fn () => $this->site ? [
                 'id' => $this->site->id,
