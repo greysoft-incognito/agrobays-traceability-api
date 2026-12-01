@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote')->hourly();
 
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
+Schedule::command('ops:check')->hourly()->withoutOverlapping();
