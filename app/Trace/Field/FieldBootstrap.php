@@ -16,6 +16,7 @@ use App\Core\Registry\Models\CommodityType;
 use App\Core\Registry\Models\Origin;
 use App\Core\Support\Quantity;
 use App\Core\Tenancy\Models\Tenant;
+use App\Support\RuntimeLimits;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -24,13 +25,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * What a field device caches: reference data, open batches, suggested tasks and its code
  * blocks. With `since`, origins and batches are limited to what changed after that cursor.
+ * Origins and batches are each capped at the configured field download limit.
  */
 class FieldBootstrap
 {
-    public const MAX_ORIGINS = 500;
-
-    public const MAX_BATCHES = 500;
-
     public const MAX_TASKS = 20;
 
     public const MAX_BUYERS = 200;
@@ -88,7 +86,7 @@ class FieldBootstrap
             ->with('actor.identity')
             ->when($since, fn ($query) => $query->where('updated_at', '>', $since))
             ->orderBy('code')
-            ->limit(self::MAX_ORIGINS)
+            ->limit(RuntimeLimits::fieldDownload())
             ->get();
 
         $facts = Fact::query()
@@ -135,7 +133,7 @@ class FieldBootstrap
             )
             ->orderByDesc('produced_at')
             ->orderBy('code')
-            ->limit(self::MAX_BATCHES)
+            ->limit(RuntimeLimits::fieldDownload())
             ->get();
     }
 

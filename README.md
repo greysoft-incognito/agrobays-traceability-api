@@ -73,6 +73,11 @@ in the Agrobays workspace (`Tenant::platform()`). Self sign-up through `/auth/re
 admin turns on the `registration_open` setting (`/admin/configurations`); workspace admins add
 members either way.
 
+Two more settings bound the load one request can put on the server. `query_timeout`
+(default 30 seconds, 0 for none) sets Postgres `statement_timeout` for each API request;
+console commands and queued jobs run without it. `field_download_limit` (default 500)
+caps the origins and the batches one field bootstrap returns.
+
 ## Events and genealogy
 
 `POST /api/v1/events` validates an envelope against the published schemas, stores it once

@@ -27,6 +27,9 @@ class ApiTest extends TestCase
      */
     public function test_requests_can_be_rate_limited(): void
     {
+        // Under tests laravel-dbconfig flushes the cache, rate limits included, whenever a setting is read.
+        config(['laravel-dbconfig.disable_cache' => true]);
+
         for ($i = 0; $i < 100; $i++) {
             $response = $this->get('/api/v1/');
         }

@@ -1987,6 +1987,22 @@
                                             "null"
                                         ]
                                     },
+                                    "field_download_limit": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 5000
+                                    },
+                                    "query_timeout": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 300
+                                    },
                                     "group": {
                                         "type": "boolean",
                                         "default": false
