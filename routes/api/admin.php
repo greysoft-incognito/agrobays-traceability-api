@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ConfigurationController;
 use App\Http\Controllers\Admin\NotificationTemplateController;
+use App\Http\Controllers\Admin\UsageController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WorkspaceController;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,7 @@ Route::middleware(['auth:sanctum', 'platform', $permissionMiddlewares])->prefix(
         ->names('admin.workspaces')
         ->whereUuid('workspace');
     Route::post('workspaces/{workspace}/profiles', [WorkspaceController::class, 'enableProfile'])->whereUuid('workspace')->name('admin.workspaces.profiles');
+    Route::get('usage', [UsageController::class, 'index'])->name('admin.usage');
 
     Route::apiResource('configurations', ConfigurationController::class)->only(['index', 'show', 'store']);
 

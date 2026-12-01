@@ -85,6 +85,13 @@ one transaction. Client admins change their own workspace through `PATCH /worksp
 add and edit commodities and tenant-owned dictionary keys. Keys a profile owns change only with
 a new profile version.
 
+Billable usage is active field devices per month: a device counts once in a month when it
+bootstraps or syncs (`device_months`). `php artisan usage:close` runs on the 1st and closes last
+month into one `usage_statements` row per workspace, priced at the `billing_device_rate` and
+`billing_currency` settings in force then, and raises
+`App\Core\Metering\Events\UsageStatementClosed`. A billing integration listens for that event;
+none ships. Client admins read `GET /usage`; platform admins read `GET /admin/usage?month=YYYY-MM`.
+
 ## Events and genealogy
 
 `POST /api/v1/events` validates an envelope against the published schemas, stores it once

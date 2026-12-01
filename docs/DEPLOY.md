@@ -11,7 +11,7 @@ client whose data must stay in-country.
 | --- | --- | --- |
 | Web | PHP-FPM behind nginx, document root `public/` | Serves `/api/v1`, `/docs/api`, `/up` |
 | Queue worker | `php artisan queue:work --tries=3 --max-time=3600` | Sends SMS codes and other notifications; later runs sync processing and document generation |
-| Scheduler | `php artisan schedule:run` every minute (cron) | Prunes expired tokens daily and runs `ops:check` hourly (see [RUNBOOK.md](RUNBOOK.md)) |
+| Scheduler | `php artisan schedule:run` every minute (cron) | Prunes expired tokens daily, runs `ops:check` hourly and closes last month's usage on the 1st (see [RUNBOOK.md](RUNBOOK.md)) |
 | Database | PostgreSQL 16+ with PostGIS 3.4+ | Managed service recommended, with point-in-time recovery |
 | Redis (optional) | Cache, queue and session store | Use when running more than one web or worker instance |
 
