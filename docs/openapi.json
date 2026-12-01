@@ -8121,12 +8121,53 @@
                                 },
                                 "group": {
                                     "type": "string"
+                                },
+                                "value_type": {
+                                    "type": "string",
+                                    "enum": [
+                                        "string",
+                                        "number",
+                                        "integer",
+                                        "boolean",
+                                        "date",
+                                        "enum",
+                                        "file"
+                                    ]
+                                },
+                                "unit": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "options": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "subjects": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "help": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
                                 }
                             },
                             "required": [
                                 "key",
                                 "label",
-                                "group"
+                                "group",
+                                "value_type",
+                                "unit",
+                                "options",
+                                "subjects",
+                                "help"
                             ]
                         }
                     },
