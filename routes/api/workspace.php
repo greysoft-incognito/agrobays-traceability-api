@@ -2,10 +2,13 @@
 
 use App\Core\Tenancy\Enums\AccessLevel;
 use App\Http\Controllers\Workspace\AccessLogController;
+use App\Http\Controllers\Workspace\DashboardController;
 use App\Http\Controllers\Workspace\MemberController;
 use Illuminate\Support\Facades\Route;
 
 $managers = 'role:'.collect(AccessLevel::registryManagers())->pluck('value')->implode('|');
+
+Route::get('dashboard', [DashboardController::class, 'show'])->middleware(['auth:sanctum', 'tenant'])->name('dashboard');
 
 Route::middleware(['auth:sanctum', 'tenant', $managers])->group(function () {
     Route::get('members', [MemberController::class, 'index'])->name('members.index');
