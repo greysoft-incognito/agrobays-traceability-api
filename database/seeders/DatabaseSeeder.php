@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Artisan;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seeds the Agrobays platform workspace and its default super admin.
+     * Seeds the Agrobays platform workspace, its default super admin and the egg pilot tenant.
      */
     public function run(): void
     {
@@ -33,5 +33,7 @@ class DatabaseSeeder extends Seeder
                 '--no-interaction' => true,
             ]);
         }
+
+        $this->call(EggPilotSeeder::class);
     }
 }
