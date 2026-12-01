@@ -19,7 +19,7 @@ class StoreFactRequest extends FormRequest
             'key' => ['required', 'string', 'max:64'],
             'value' => ['present'],
             'unit' => ['nullable', 'string', 'max:16'],
-            'evidence_file_id' => ['nullable', 'integer', Rule::exists('files', 'id')],
+            'evidence_id' => ['nullable', 'uuid', Rule::exists('attachments', 'id')],
         ];
     }
 }
