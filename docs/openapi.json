@@ -5074,6 +5074,49 @@
                 "security": []
             }
         },
+        "/auth/register/status": {
+            "get": {
+                "operationId": "register.status",
+                "summary": "Say whether sign-ups are open, so clients only offer sign-up when it works",
+                "tags": [
+                    "RegisteredUser"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`RegistrationStatusResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RegistrationStatusResource"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
         "/auth/register": {
             "post": {
                 "operationId": "register",
@@ -9213,6 +9256,18 @@
                     "privacy_note"
                 ],
                 "title": "PublicCrateResource"
+            },
+            "RegistrationStatusResource": {
+                "type": "object",
+                "properties": {
+                    "open": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "open"
+                ],
+                "title": "RegistrationStatusResource"
             },
             "RunStatus": {
                 "type": "string",
