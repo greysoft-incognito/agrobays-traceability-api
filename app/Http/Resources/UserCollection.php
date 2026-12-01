@@ -3,9 +3,8 @@
 namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\ResourceCollection;
 
-class UserCollection extends ResourceCollection
+class UserCollection extends ApiCollection
 {
     /**
      * Transform the resource collection into an array.

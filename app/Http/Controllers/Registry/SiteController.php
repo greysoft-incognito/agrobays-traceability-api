@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Registry;
 use App\Core\Registry\Models\Site;
 use App\Core\Support\CodeSequence;
 use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Registry\StoreSiteRequest;
 use App\Http\Resources\Registry\SiteCollection;
@@ -21,17 +20,13 @@ class SiteController extends Controller
             ->orderBy('code')
             ->paginate($this->perPage($request));
 
-        return Provider::response()->success(new SiteCollection($sites), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new SiteCollection($sites);
     }
 
     public function store(StoreSiteRequest $request, CodeSequence $codes)
     {
         $site = Site::create([...$request->validated(), 'code' => $codes->next(Site::CODE_PREFIX)]);
 
-        return Provider::response()->success(new SiteResource($site), HttpStatus::CREATED, [
-            'message' => __('Site created.'),
-        ]);
+        return (new SiteResource($site))->respond(HttpStatus::CREATED, __('Site created.'));
     }
 }

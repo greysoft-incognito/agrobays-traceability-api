@@ -13,8 +13,8 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class VerifyEmailPhoneController extends Controller
 {
@@ -32,10 +32,9 @@ class VerifyEmailPhoneController extends Controller
         $hasVerified = ($type == 'phone') ? $user->hasVerifiedPhone() : $user->hasVerifiedEmail();
 
         if ($hasVerified) {
-            return Provider::response()->info(new UserResource($user), HttpStatus::OK, [
-                'reboot' => true,
-                'message' => "Your $set_type is already verified.",
-            ]);
+            return (new UserResource($user))
+                ->additional(['reboot' => true])
+                ->respond(HttpStatus::OK, "Your {$set_type} is already verified.", 'info');
         }
 
         if ($type === 'email') {
@@ -50,11 +49,13 @@ class VerifyEmailPhoneController extends Controller
         $datetime = $user->last_attempt ?? now()->subSeconds(Provider::config('token_lifespan', 30) + 1);
         $dateAdd = $datetime->addSeconds(Provider::config('token_lifespan', 30));
 
-        return Provider::response()->success(new UserResource($user), HttpStatus::CREATED, [
-            'message' => "Verification code has been sent to your {$set_type}.",
-            'time_left' => $dateAdd->shortAbsoluteDiffForHumans(),
-            'try_at' => $dateAdd->toDateTimeLocalString(),
-        ]);
+        return (new UserResource($user))
+            ->additional([
+
+                'time_left' => $dateAdd->shortAbsoluteDiffForHumans(),
+                'try_at' => $dateAdd->toDateTimeLocalString(),
+            ])
+            ->respond(HttpStatus::CREATED, "Verification code has been sent to your {$set_type}.");
     }
 
     /**
@@ -75,22 +76,22 @@ class VerifyEmailPhoneController extends Controller
         $dateAdd = $datetime->addSeconds(Provider::config('token_lifespan', 30));
         $hasVerified = ($type == 'phone') ? $user->hasVerifiedPhone() : $user->hasVerifiedEmail();
 
-        return Provider::response()->success(new UserResource($user), HttpStatus::OK, [
-            'reboot' => (bool) $hasVerified,
-            'message' => $hasVerified
-                ? "We have successfully verified your $set_type, welcome to our community."
-                : "Your $set_type is not yet verified.",
-            'time_left' => $dateAdd->shortAbsoluteDiffForHumans(),
-            'try_at' => $dateAdd->toDateTimeLocalString(),
-            'verified' => $hasVerified,
-        ]);
+        return (new UserResource($user))
+            ->additional([
+                'reboot' => (bool) $hasVerified,
+                'time_left' => $dateAdd->shortAbsoluteDiffForHumans(),
+                'try_at' => $dateAdd->toDateTimeLocalString(),
+                'verified' => $hasVerified,
+            ])
+            ->respond(HttpStatus::OK, $hasVerified
+                ? "We have successfully verified your {$set_type}, welcome to our community."
+                : "Your {$set_type} is not yet verified.");
     }
 
     /**
      * Mark the authenticated user's email address as verified.
      *
      * @param  \Illuminate\Foundation\Auth\Request  $request
-     * @return Response
      */
     public function update(Request $request, $type = 'email')
     {
@@ -104,10 +105,9 @@ class VerifyEmailPhoneController extends Controller
             : $user->hasVerifiedEmail();
 
         if ($hasVerified) {
-            return Provider::response()->info(new UserResource($user), HttpStatus::OK, [
-                'reboot' => true,
-                'message' => "Your $set_type is already verified.",
-            ]);
+            return (new UserResource($user))
+                ->additional(['reboot' => true])
+                ->respond(HttpStatus::OK, "Your {$set_type} is already verified.", 'info');
         }
 
         Validator::make($request->all(), [
@@ -146,9 +146,7 @@ class VerifyEmailPhoneController extends Controller
             : $user->last_attempt;
 
         if ($requestCode !== $code || $last_attempt->diffInSeconds(now()) >= Provider::config('token_lifespan', 30)) {
-            return Provider::response()->error([
-                'errors' => ['code' => __($error)],
-            ], HttpStatus::UNPROCESSABLE_ENTITY);
+            throw ValidationException::withMessages(['code' => __($error)]);
         }
 
         if ($type == 'email' && $user->markEmailAsVerified()) {
@@ -159,9 +157,8 @@ class VerifyEmailPhoneController extends Controller
             event(new Verified($user, $type));
         }
 
-        return Provider::response()->success(new UserResource($user), HttpStatus::OK, [
-            'reboot' => true,
-            'message' => "We have successfully verified your $set_type, welcome to our community.",
-        ]);
+        return (new UserResource($user))
+            ->additional(['reboot' => true])
+            ->respond(HttpStatus::OK, "We have successfully verified your {$set_type}, welcome to our community.");
     }
 }

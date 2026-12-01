@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Assurance;
 
 use App\Core\Assurance\Models\ProfileVersion;
-use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Assurance\ProfileCollection;
 use App\Http\Resources\Assurance\ProfileVersionResource;
@@ -27,15 +25,11 @@ class ProfileController extends Controller
             'path' => LengthAwarePaginator::resolveCurrentPath(),
         ]);
 
-        return Provider::response()->success(new ProfileCollection($profiles), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new ProfileCollection($profiles);
     }
 
     public function version(ProfileVersion $profileVersion)
     {
-        return Provider::response()->success(new ProfileVersionResource($profileVersion), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new ProfileVersionResource($profileVersion);
     }
 }

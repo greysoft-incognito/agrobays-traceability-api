@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources\Assurance;
 
-use Toneflix\ResourceModifier\Services\Json\ResourceCollection;
+use App\Http\Resources\ApiCollection;
 
-class DocumentCollection extends ResourceCollection
+class DocumentCollection extends ApiCollection
 {
     public $collects = DocumentListResource::class;
 }

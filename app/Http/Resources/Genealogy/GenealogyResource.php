@@ -2,15 +2,15 @@
 
 namespace App\Http\Resources\Genealogy;
 
+use App\Http\Resources\ApiResource;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * A batch's backward genealogy laid out in stage columns, built by App\Trace\Genealogy\GenealogyGraph.
  *
  * @property array $resource
  */
-class GenealogyResource extends JsonResource
+class GenealogyResource extends ApiResource
 {
     /**
      * @return array{

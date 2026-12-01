@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources\Registry;
 
-use Toneflix\ResourceModifier\Services\Json\ResourceCollection;
+use App\Http\Resources\ApiCollection;
 
-class FactCollection extends ResourceCollection
+class FactCollection extends ApiCollection
 {
     public $collects = FactResource::class;
 }

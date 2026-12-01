@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources\Registry;
 
-use Toneflix\ResourceModifier\Services\Json\ResourceCollection;
+use App\Http\Resources\ApiCollection;
 
-class OriginCollection extends ResourceCollection
+class OriginCollection extends ApiCollection
 {
     public $collects = OriginResource::class;
 }

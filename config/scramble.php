@@ -1,6 +1,7 @@
 <?php
 
-use App\Support\OpenApi\EnvelopeResponseTypeInfer;
+use App\Support\OpenApi\PaginationInformationTypeInfer;
+use App\Support\OpenApi\RespondStatusTypeInfer;
 use Dedoc\Scramble\OpenApiVersion;
 use Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy;
 
@@ -179,7 +180,8 @@ return [
     ],
 
     'extensions' => [
-        EnvelopeResponseTypeInfer::class,
+        RespondStatusTypeInfer::class,
+        PaginationInformationTypeInfer::class,
     ],
 
     /*

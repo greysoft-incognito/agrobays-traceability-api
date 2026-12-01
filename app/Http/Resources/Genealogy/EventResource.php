@@ -4,13 +4,13 @@ namespace App\Http\Resources\Genealogy;
 
 use App\Core\Capture\Models\Event;
 use App\Core\Genealogy\Projection\ProjectorRegistry;
+use App\Http\Resources\ApiResource;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * @mixin Event
  */
-class EventResource extends JsonResource
+class EventResource extends ApiResource
 {
     /**
      * @return array<string, mixed>

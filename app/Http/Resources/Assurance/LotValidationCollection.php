@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources\Assurance;
 
-use Toneflix\ResourceModifier\Services\Json\ResourceCollection;
+use App\Http\Resources\ApiCollection;
 
-class LotValidationCollection extends ResourceCollection
+class LotValidationCollection extends ApiCollection
 {
     public $collects = LotValidationResource::class;
 }

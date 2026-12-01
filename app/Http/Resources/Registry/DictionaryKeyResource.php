@@ -3,13 +3,13 @@
 namespace App\Http\Resources\Registry;
 
 use App\Core\Dictionary\Models\DictionaryKey;
+use App\Http\Resources\ApiResource;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * @mixin DictionaryKey
  */
-class DictionaryKeyResource extends JsonResource
+class DictionaryKeyResource extends ApiResource
 {
     /**
      * @return array<string, mixed>

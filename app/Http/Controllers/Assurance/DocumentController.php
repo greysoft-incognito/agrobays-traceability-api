@@ -9,7 +9,6 @@ use App\Core\Assurance\Models\ValidationRun;
 use App\Core\Support\CanonicalJson;
 use App\Core\Tenancy\TenantContext;
 use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Assurance\DocumentCollection;
 use App\Http\Resources\Assurance\DocumentResource;
@@ -35,16 +34,12 @@ class DocumentController extends Controller
             ->orderByDesc('id')
             ->paginate($this->perPage($request));
 
-        return Provider::response()->success(new DocumentCollection($documents), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new DocumentCollection($documents);
     }
 
     public function show(Document $document)
     {
-        return Provider::response()->success(new DocumentResource($document), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new DocumentResource($document);
     }
 
     /**
@@ -62,9 +57,7 @@ class DocumentController extends Controller
         $document = DB::transaction(fn () => $issuer->issue($run, $definition, $request->user()?->id));
         $audit->allowed(AccessAction::DOCUMENT_ISSUED, $document->number, ['batch' => $run->batch->code]);
 
-        return Provider::response()->success(new DocumentResource($document), HttpStatus::CREATED, [
-            'message' => __('Certificate generated.'),
-        ]);
+        return (new DocumentResource($document))->respond(HttpStatus::CREATED, __('Certificate generated.'));
     }
 
     /**

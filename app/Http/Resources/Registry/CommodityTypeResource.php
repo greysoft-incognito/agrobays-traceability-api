@@ -3,13 +3,13 @@
 namespace App\Http\Resources\Registry;
 
 use App\Core\Registry\Models\CommodityType;
+use App\Http\Resources\ApiResource;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * @mixin CommodityType
  */
-class CommodityTypeResource extends JsonResource
+class CommodityTypeResource extends ApiResource
 {
     /**
      * @return array<string, mixed>

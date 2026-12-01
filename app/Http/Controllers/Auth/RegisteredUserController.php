@@ -11,7 +11,6 @@ use Carbon\Carbon;
 use DeviceDetector\DeviceDetector;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rules;
@@ -22,7 +21,6 @@ class RegisteredUserController extends Controller
     /**
      * Handle an incoming registration request.
      *
-     * @return Response
      *
      * @throws ValidationException
      */
@@ -112,11 +110,13 @@ class RegisteredUserController extends Controller
         $datetime = $user->last_attempt ?? now()->subSeconds(Provider::config('token_lifespan', 30) + 1);
         $dateAdd = $datetime->addSeconds(Provider::config('token_lifespan', 30));
 
-        return Provider::response()->success(new UserResource($user), HttpStatus::CREATED, [
-            'message' => 'Registration was successfull',
-            'token' => $token,
-            'time_left' => $dateAdd->shortAbsoluteDiffForHumans(),
-            'try_at' => $dateAdd->toDateTimeLocalString(),
-        ]);
+        return (new UserResource($user))
+            ->additional([
+
+                'token' => $token,
+                'time_left' => $dateAdd->shortAbsoluteDiffForHumans(),
+                'try_at' => $dateAdd->toDateTimeLocalString(),
+            ])
+            ->respond(HttpStatus::CREATED, __('Registration was successful'));
     }
 }

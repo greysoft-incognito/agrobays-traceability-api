@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Genealogy;
 use App\Core\Capture\EventIngestor;
 use App\Core\Capture\Models\Event;
 use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Capture\StoreEventRequest;
 use App\Http\Resources\Genealogy\EventCollection;
@@ -28,9 +27,7 @@ class EventController extends Controller
             ->orderByDesc('id')
             ->paginate($this->perPage($request));
 
-        return Provider::response()->success(new EventCollection($events), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new EventCollection($events);
     }
 
     /**
@@ -47,15 +44,14 @@ class EventController extends Controller
             $request->header('X-Device-Id'),
         );
 
-        return Provider::response()->success(new EventResource($event), $created ? HttpStatus::CREATED : HttpStatus::OK, [
-            'message' => $created ? __('Event recorded.') : __('Event already recorded.'),
-        ]);
+        return (new EventResource($event))->respond(
+            $created ? HttpStatus::CREATED : HttpStatus::OK,
+            $created ? __('Event recorded.') : __('Event already recorded.'),
+        );
     }
 
     public function show(Event $event)
     {
-        return Provider::response()->success(new EventResource($event->load('supersededBy')), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new EventResource($event->load('supersededBy'));
     }
 }

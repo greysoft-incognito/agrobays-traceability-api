@@ -3,12 +3,11 @@
 namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * One published event payload schema.
  */
-class EventSchemaResource extends JsonResource
+class EventSchemaResource extends ApiResource
 {
     /**
      * @return array{type: string, stage: ?string, version: int, url: string, example_url: string}

@@ -3,13 +3,13 @@
 namespace App\Http\Resources\Assurance;
 
 use App\Core\Assurance\Models\Document;
+use App\Http\Resources\ApiResource;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * @mixin Document
  */
-class DocumentListResource extends JsonResource
+class DocumentListResource extends ApiResource
 {
     /**
      * @return array<string, mixed>

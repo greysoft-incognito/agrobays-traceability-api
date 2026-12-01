@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Workspace;
 
 use App\Core\Access\Enums\AccessChannel;
 use App\Core\Access\Models\AccessLog;
-use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Workspace\AccessLogCollection;
 use Illuminate\Http\Request;
@@ -32,8 +30,6 @@ class AccessLogController extends Controller
             ->orderByDesc('id')
             ->paginate($this->perPage($request));
 
-        return Provider::response()->success(new AccessLogCollection($logs), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new AccessLogCollection($logs);
     }
 }

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Field;
 
 use App\Core\Capture\DeviceCodeAllocator;
 use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Field\LabelRangeResource;
 use Illuminate\Http\Request;
@@ -28,8 +27,6 @@ class LabelCodeController extends Controller
 
         $range = $codes->reserve($valid['printer'] ?? 'printer', $request->user()->id, self::LABEL_PREFIX, $valid['count']);
 
-        return Provider::response()->success(new LabelRangeResource($range), HttpStatus::CREATED, [
-            'message' => __('Label codes reserved.'),
-        ]);
+        return (new LabelRangeResource($range))->respond(HttpStatus::CREATED, __('Label codes reserved.'));
     }
 }

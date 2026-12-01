@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources\Genealogy;
 
-use Toneflix\ResourceModifier\Services\Json\ResourceCollection;
+use App\Http\Resources\ApiCollection;
 
-class TraceEventCollection extends ResourceCollection
+class TraceEventCollection extends ApiCollection
 {
     public $collects = TraceEventResource::class;
 }

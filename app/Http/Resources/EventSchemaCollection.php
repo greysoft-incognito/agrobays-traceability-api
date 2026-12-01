@@ -2,9 +2,7 @@
 
 namespace App\Http\Resources;
 
-use Toneflix\ResourceModifier\Services\Json\ResourceCollection;
-
-class EventSchemaCollection extends ResourceCollection
+class EventSchemaCollection extends ApiCollection
 {
     public $collects = EventSchemaResource::class;
 }

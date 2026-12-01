@@ -3,15 +3,15 @@
 namespace App\Http\Resources\Assurance;
 
 use App\Core\Assurance\Models\Document;
+use App\Http\Resources\ApiResource;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * An issued document. The JSON download is the canonical content its `content_hash` covers.
  *
  * @mixin Document
  */
-class DocumentResource extends JsonResource
+class DocumentResource extends ApiResource
 {
     /**
      * @return array<string, mixed>

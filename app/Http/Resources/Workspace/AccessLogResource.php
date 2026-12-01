@@ -4,13 +4,13 @@ namespace App\Http\Resources\Workspace;
 
 use App\Core\Access\Enums\AccessChannel;
 use App\Core\Access\Models\AccessLog;
+use App\Http\Resources\ApiResource;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * @mixin AccessLog
  */
-class AccessLogResource extends JsonResource
+class AccessLogResource extends ApiResource
 {
     /**
      * @return array<string, mixed>

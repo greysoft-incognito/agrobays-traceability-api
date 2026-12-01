@@ -3,9 +3,8 @@
 namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
-class NotificationResource extends JsonResource
+class NotificationResource extends ApiResource
 {
     /**
      * Transform the resource into an array.

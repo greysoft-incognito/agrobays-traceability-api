@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\HttpStatus;
 use App\Enums\Permission;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\MessageResource;
 use App\Http\Resources\UserCollection;
 use App\Http\Resources\UserResource;
 use App\Models\User;
@@ -37,11 +38,7 @@ class UserController extends Controller
 
         $users = $query->paginate($request->input('limit', 30));
 
-        return (new UserCollection($users))->additional([
-            'message' => HttpStatus::message(HttpStatus::OK),
-            'status' => 'success',
-            'status_code' => HttpStatus::OK,
-        ]);
+        return new UserCollection($users);
     }
 
     /**
@@ -84,11 +81,7 @@ class UserController extends Controller
             $user->syncPermissions($valid['permissions']);
         }
 
-        return (new UserResource($user))->additional([
-            'message' => 'User created successfully',
-            'status' => 'success',
-            'status_code' => HttpStatus::CREATED,
-        ])->response()->setStatusCode(HttpStatus::CREATED->value);
+        return (new UserResource($user))->respond(HttpStatus::CREATED, 'User created successfully');
     }
 
     /**
@@ -98,11 +91,7 @@ class UserController extends Controller
     {
         Permission::USERS_USER->authorize();
 
-        return (new UserResource($user))->additional([
-            'message' => HttpStatus::message(HttpStatus::OK),
-            'status' => 'success',
-            'status_code' => HttpStatus::CREATED,
-        ]);
+        return new UserResource($user);
     }
 
     /**
@@ -139,11 +128,7 @@ class UserController extends Controller
 
         $user->syncPermissions($valid['permissions'] ?? []);
 
-        return (new UserResource($user))->additional([
-            'message' => 'User update successfull',
-            'status' => 'success',
-            'status_code' => HttpStatus::ACCEPTED,
-        ])->response()->setStatusCode(HttpStatus::ACCEPTED->value);
+        return (new UserResource($user))->respond(HttpStatus::ACCEPTED, 'User update successfull');
     }
 
     /**
@@ -155,10 +140,6 @@ class UserController extends Controller
 
         $user->delete();
 
-        return (new UserCollection([]))->additional([
-            'message' => 'User deleted successfully',
-            'status' => 'success',
-            'status_code' => HttpStatus::ACCEPTED,
-        ])->response()->setStatusCode(HttpStatus::ACCEPTED->value);
+        return (new MessageResource)->respond(HttpStatus::ACCEPTED, __('User deleted successfully'));
     }
 }

@@ -2,9 +2,7 @@
 
 namespace App\Http\Resources;
 
-use Toneflix\ResourceModifier\Services\Json\ResourceCollection;
-
-class NotificationCollection extends ResourceCollection
+class NotificationCollection extends ApiCollection
 {
     public $collects = NotificationResource::class;
 }

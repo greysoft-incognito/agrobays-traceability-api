@@ -7,8 +7,6 @@ use App\Core\Access\Enums\AccessAction;
 use App\Core\Access\Models\PublicCode;
 use App\Core\Genealogy\Models\Batch;
 use App\Core\Tenancy\TenantContext;
-use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Storefront\PublicCrateResource;
 use App\Trace\Storefront\PublicCrateView;
@@ -47,8 +45,6 @@ class PublicCrateController extends Controller
             return $view->build($batch);
         });
 
-        return Provider::response()->success(new PublicCrateResource($crate), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new PublicCrateResource($crate);
     }
 }

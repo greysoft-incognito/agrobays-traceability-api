@@ -2,14 +2,14 @@
 
 namespace App\Http\Resources\Genealogy;
 
+use App\Http\Resources\ApiResource;
 use App\Trace\Genealogy\TraceStep;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * @property TraceStep $resource
  */
-class TraceStepResource extends JsonResource
+class TraceStepResource extends ApiResource
 {
     /**
      * @return array<string, mixed>

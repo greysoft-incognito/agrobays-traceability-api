@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources\Assurance;
 
-use Toneflix\ResourceModifier\Services\Json\ResourceCollection;
+use App\Http\Resources\ApiCollection;
 
-class ProfileCollection extends ResourceCollection
+class ProfileCollection extends ApiCollection
 {
     public $collects = ProfileResource::class;
 }

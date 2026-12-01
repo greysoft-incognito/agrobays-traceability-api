@@ -3,16 +3,16 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Resources\AuthSessionResource;
+use App\Http\Resources\DeviceTokenCollection;
+use App\Http\Resources\MessageResource;
 use App\Http\Resources\UserResource;
 use App\Models\User;
-use DeviceDetector\DeviceDetector;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Validation\ValidationException;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -34,11 +34,8 @@ class AuthenticatedSessionController extends Controller
 
         $user->save();
 
-        return Provider::response()->success(
-            new AuthSessionResource((object) ['token' => $token, 'user' => $user]),
-            HttpStatus::ACCEPTED,
-            ['message' => __('Login was successful')]
-        );
+        return (new AuthSessionResource((object) ['token' => $token, 'user' => $user]))
+            ->respond(HttpStatus::ACCEPTED, __('Login was successful'));
     }
 
     /**
@@ -46,9 +43,7 @@ class AuthenticatedSessionController extends Controller
      */
     public function me(Request $request)
     {
-        return Provider::response()->success(new UserResource($request->user()), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new UserResource($request->user());
     }
 
     public function getTokens(Request $request)
@@ -56,46 +51,11 @@ class AuthenticatedSessionController extends Controller
         $tokens = $request->user()->tokens()
             ->get();
 
-        $data = $tokens->map(function ($token) use ($request) {
-            $dev = new DeviceDetector($token->name);
-            $dev->parse();
-            $os = $dev->getOs();
-            $name = $os['name'] ?? 'Unknown Device';
-            $version = $os['version'] ?? '0.00';
-            $platform = in_array($dev->getBrandName(), ['Apple', 'Microsoft'])
-                ? $dev->getBrandName()
-                : (
-                    in_array($dev->getOs('name'), ['Android', 'Ubuntu', 'Windows'])
-                    ? $dev->getOs('name')
-                    : (
-                        $dev->getClient('type') === 'browser'
-                        ? $dev->getClient('family')
-                        : $dev->getBrandName()
-                    )
-                );
-
-            return (object) [
-                'id' => $token->id,
-                'name' => collect([$dev->getBrandName(), $name, "(v{$version})"])->implode(' '),
-                'platform' => $platform ?: 'Unknown Platform',
-                'platform_id' => str($platform ?: 'question')->slug('-')->toString(),
-                'current' => $token->id === $request->user()->currentAccessToken()->id,
-                'last_used' => $token->last_used_at?->diffInHours() > 24
-                    ? $token->last_used_at?->format('d M Y')
-                    : $token->last_used_at?->diffForHumans(),
-            ];
-        });
-
-        return Provider::response()->success([
-            'message' => 'Tokens retrieved successfully',
-            'data' => $data,
-        ], HttpStatus::OK);
+        return (new DeviceTokenCollection($tokens))->respond(HttpStatus::OK, __('Tokens retrieved successfully'));
     }
 
     /**
      * Destroy an authenticated session.
-     *
-     * @return Response
      */
     public function destroy(Request $request)
     {
@@ -105,21 +65,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->user()->currentAccessToken()->delete();
 
-        if (! $request->isXmlHttpRequest()) {
-            session()->flush();
-
-            return response()->redirectToRoute('web.login');
-        }
-
-        return Provider::response()->success([
-            'message' => 'You have been successfully logged out',
-        ], HttpStatus::ACCEPTED);
+        return (new MessageResource)->respond(HttpStatus::ACCEPTED, __('You have been successfully logged out'));
     }
 
     /**
      * Destroy all selected authenticated sessions.
-     *
-     * @return Response
      */
     public function destroyTokens(Request $request)
     {
@@ -150,20 +100,14 @@ class AuthenticatedSessionController extends Controller
 
             $tokens->each->delete();
         } else {
-            return Provider::response()->error([
-                'message' => __('You are no longer logged in on any of the selected devices'),
-            ], HttpStatus::UNPROCESSABLE_ENTITY);
+            throw ValidationException::withMessages(['tokens' => __('You are no longer logged in on any of the selected devices')]);
         }
 
-        return Provider::response()->success([
-            'message' => __('You have been successfully logged out of :0', [$names]),
-        ], HttpStatus::ACCEPTED);
+        return (new MessageResource)->respond(HttpStatus::ACCEPTED, __('You have been successfully logged out of :0', [$names]));
     }
 
     /**
      * Authenticate the request for channel access.
-     *
-     * @return Response
      */
     public function broadcastingAuth(Request $request)
     {

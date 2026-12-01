@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AuthSessionResource;
+use App\Http\Resources\PhoneCodeResource;
 use App\Services\Auth\PhoneLogin;
 use Illuminate\Http\Request;
 
@@ -25,9 +25,8 @@ class PhoneLoginController extends Controller
 
         $this->login->requestCode($request->string('phone'));
 
-        return Provider::response()->success(['data' => ['expires_in' => PhoneLogin::CODE_TTL_MINUTES * 60]], HttpStatus::ACCEPTED, [
-            'message' => __('If this phone is registered, a sign-in code is on its way.'),
-        ]);
+        return (new PhoneCodeResource(PhoneLogin::CODE_TTL_MINUTES * 60))
+            ->respond(HttpStatus::ACCEPTED, __('If this phone is registered, a sign-in code is on its way.'));
     }
 
     /**
@@ -43,8 +42,6 @@ class PhoneLoginController extends Controller
 
         $session = $this->login->verify($validated['phone'], $validated['code'], $validated['device_name']);
 
-        return Provider::response()->success(new AuthSessionResource((object) $session), HttpStatus::ACCEPTED, [
-            'message' => __('Signed in.'),
-        ]);
+        return (new AuthSessionResource((object) $session))->respond(HttpStatus::ACCEPTED, __('Signed in.'));
     }
 }

@@ -5,11 +5,11 @@ namespace App\Http\Controllers\User;
 use App\Enums\HttpStatus;
 use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\MessageResource;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -50,32 +50,18 @@ class AccountController extends Controller
         'bank' => 'array',
     ];
 
-    public function ping()
-    {
-        return response()->json([
-            'message' => 'PONG',
-        ], HttpStatus::OK->value);
-    }
-
     /**
      * Display a listing of the resource.
-     *
-     * @return Response
      */
     public function index()
     {
-        return (new UserResource(auth()->user()))->additional([
-            'message' => HttpStatus::message(HttpStatus::OK),
-            'status' => 'success',
-            'status_code' => HttpStatus::OK,
-        ])->response()->setStatusCode(HttpStatus::OK->value);
+        return new UserResource(auth()->user());
     }
 
     /**
      * Update the specified resource in storage.
      *
      * @param  int  $id
-     * @return Response
      */
     public function update(Request $request, $identifier = null)
     {
@@ -229,21 +215,19 @@ class AccountController extends Controller
 
         $user->save();
 
-        return (new UserResource($user))->additional([
-            'message' => __($msg, [
-                str($this->fillable[$identifier] ?? $this->fillable[$fields->first()] ?? 'profile')->lower(),
-            ]),
-            'status' => 'success',
-            'status_code' => HttpStatus::ACCEPTED,
-            'image' => $user->avatar,
-        ])->response()->setStatusCode(HttpStatus::ACCEPTED->value);
+        $message = __($msg, [
+            str($this->fillable[$identifier] ?? $this->fillable[$fields->first()] ?? 'profile')->lower(),
+        ]);
+
+        return (new UserResource($user))
+            ->additional(['image' => $user->avatar])
+            ->respond(HttpStatus::ACCEPTED, $message);
     }
 
     /**
      * Update the user profile picture.
      *
      * @param  int  $id
-     * @return Response
      */
     public function updateProfilePicture(Request $request)
     {
@@ -259,30 +243,20 @@ class AccountController extends Controller
         $user->updated_at = Carbon::now();
         $user->saveQuietly();
 
-        return (new UserResource($user))->additional([
-            'message' => 'Your profile picture has been changed successfully',
-            'status' => 'success',
-            'status_code' => HttpStatus::ACCEPTED,
-        ])->response()->setStatusCode(HttpStatus::ACCEPTED->value);
+        return (new UserResource($user))->respond(HttpStatus::ACCEPTED, 'Your profile picture has been changed successfully');
     }
 
     /**
      * Update the user password.
      *
      * @param  int  $id
-     * @return Response
      */
     public function updatePassword(Request $request)
     {
         $user = auth()->user();
 
         if (! Hash::check($request->current_password, $user->password)) {
-            return Provider::response()->error([
-                'message' => 'Your input has a few errors',
-                'status' => 'error',
-                'status_code' => HttpStatus::UNPROCESSABLE_ENTITY,
-                'errors' => ['current_password' => ['Your current password is not correct.']],
-            ]);
+            throw ValidationException::withMessages(['current_password' => __('Your current password is not correct.')]);
         }
 
         $this->validate($request, [
@@ -294,17 +268,11 @@ class AccountController extends Controller
         $user->data['password_updated'] = now();
         $user->save();
 
-        return (new UserResource($user))->additional([
-            'message' => 'Your password has been successfully updated',
-            'status' => 'success',
-            'status_code' => HttpStatus::ACCEPTED,
-        ])->response()->setStatusCode(HttpStatus::ACCEPTED->value);
+        return (new UserResource($user))->respond(HttpStatus::ACCEPTED, 'Your password has been successfully updated');
     }
 
     /**
      * Mark the user for deletion.
-     *
-     * @return Response
      */
     public function destroy(Request $request)
     {
@@ -321,16 +289,6 @@ class AccountController extends Controller
 
         $request->user('sanctum')->currentAccessToken()->delete();
 
-        if (! $request->isXmlHttpRequest()) {
-            session()->flush();
-
-            return response()->redirectToRoute('web.login');
-        }
-
-        return Provider::response()->success([
-            'message' => 'Your account has now been deleted successfully.',
-            'status' => 'success',
-            'status_code' => HttpStatus::ACCEPTED,
-        ], HttpStatus::ACCEPTED);
+        return (new MessageResource)->respond(HttpStatus::ACCEPTED, __('Your account has now been deleted successfully.'));
     }
 }

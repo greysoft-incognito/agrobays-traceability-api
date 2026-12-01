@@ -3,9 +3,9 @@
 namespace App\Http\Resources\Workspace;
 
 use App\Core\Tenancy\Enums\AccessLevel;
+use App\Http\Resources\ApiResource;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * A workspace member with their access level and device activity. Expects `access_level`,
@@ -13,7 +13,7 @@ use Toneflix\ResourceModifier\Services\Json\JsonResource;
  *
  * @mixin User
  */
-class MemberResource extends JsonResource
+class MemberResource extends ApiResource
 {
     public const ACTIVE_WITHIN_MINUTES = 15;
 

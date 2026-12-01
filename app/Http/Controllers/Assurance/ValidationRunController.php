@@ -10,7 +10,6 @@ use App\Core\Genealogy\Enums\BatchKind;
 use App\Core\Genealogy\Models\Batch;
 use App\Core\Tenancy\TenantContext;
 use App\Enums\HttpStatus;
-use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Assurance\LotValidationCollection;
 use App\Http\Resources\Assurance\ValidationRunResource;
@@ -44,9 +43,7 @@ class ValidationRunController extends Controller
         $run = $validator->run($batch, $definition, $version, $request->user()?->id);
         $audit->allowed(AccessAction::VALIDATION_RUN, $batch->code, ['profile' => $version->label(), 'status' => $run->status->value]);
 
-        return Provider::response()->success(new ValidationRunResource($run), HttpStatus::CREATED, [
-            'message' => __('Validation complete.'),
-        ]);
+        return (new ValidationRunResource($run))->respond(HttpStatus::CREATED, __('Validation complete.'));
     }
 
     /**
@@ -65,9 +62,7 @@ class ValidationRunController extends Controller
 
         abort_unless($run, HttpStatus::NOT_FOUND->value, __('No validation run for this batch.'));
 
-        return Provider::response()->success(new ValidationRunResource($run), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new ValidationRunResource($run);
     }
 
     /**
@@ -92,9 +87,7 @@ class ValidationRunController extends Controller
 
         $lots->getCollection()->each(fn (Batch $lot) => $lot->setRelation('evaluation', $validator->evaluate($lot, $definition)));
 
-        return Provider::response()->success(new LotValidationCollection($lots), HttpStatus::OK, [
-            'message' => HttpStatus::message(HttpStatus::OK),
-        ]);
+        return new LotValidationCollection($lots);
     }
 
     protected function batch(string $code): Batch

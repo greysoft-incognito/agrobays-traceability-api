@@ -2,16 +2,16 @@
 
 namespace App\Http\Resources\Field;
 
+use App\Http\Resources\ApiResource;
 use App\Http\Resources\FieldActorResource;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * Everything a field device caches, built by App\Trace\Field\FieldBootstrap.
  *
  * @property array $resource
  */
-class FieldBootstrapResource extends JsonResource
+class FieldBootstrapResource extends ApiResource
 {
     /**
      * @return array<string, mixed>

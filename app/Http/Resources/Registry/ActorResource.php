@@ -5,13 +5,13 @@ namespace App\Http\Resources\Registry;
 use App\Core\Registry\Enums\ActorType;
 use App\Core\Registry\Models\Actor;
 use App\Core\Tenancy\TenantContext;
+use App\Http\Resources\ApiResource;
 use Illuminate\Http\Request;
-use Toneflix\ResourceModifier\Services\Json\JsonResource;
 
 /**
  * @mixin Actor
  */
-class ActorResource extends JsonResource
+class ActorResource extends ApiResource
 {
     /**
      * @return array<string, mixed>

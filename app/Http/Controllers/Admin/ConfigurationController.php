@@ -6,6 +6,7 @@ use App\Enums\HttpStatus;
 use App\Enums\Permission;
 use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ConfigurationResource;
 use Illuminate\Http\Request;
 use Toneflix\DbConfig\Models\Configuration;
 
@@ -18,10 +19,8 @@ class ConfigurationController extends Controller
     {
         Permission::CONFIGURATION->authorize();
 
-        return Provider::response()->success([
-            'data' => Configuration::notSecret()->get()
-                ->when($request->boolean('group'), fn ($model) => $model->groupBy('group')),
-        ]);
+        return new ConfigurationResource(Configuration::notSecret()->get()
+            ->when($request->boolean('group'), fn ($model) => $model->groupBy('group')));
     }
 
     /**
@@ -35,9 +34,7 @@ class ConfigurationController extends Controller
             ->when(filter_var($id, FILTER_VALIDATE_INT), fn ($q) => $q->orWhere('id', $id))
             ->first();
 
-        return Provider::response()->success([
-            'data' => $data,
-        ]);
+        return new ConfigurationResource($data);
     }
 
     /**
@@ -55,11 +52,9 @@ class ConfigurationController extends Controller
 
         $config = Provider::config($valid);
 
-        return Provider::response()->success([
-            'data' => Configuration::notSecret()->orderBy('id')->get()
-                ->when($request->boolean('group'), fn ($model) => $model->groupBy('group')),
-            'config' => $config,
-            'message' => 'Configuration Saved!',
-        ], HttpStatus::ACCEPTED);
+        return (new ConfigurationResource(Configuration::notSecret()->orderBy('id')->get()
+            ->when($request->boolean('group'), fn ($model) => $model->groupBy('group'))))
+            ->additional(['config' => $config])
+            ->respond(HttpStatus::ACCEPTED, __('Configuration Saved!'));
     }
 }
