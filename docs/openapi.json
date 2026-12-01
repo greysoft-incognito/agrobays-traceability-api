@@ -5431,6 +5431,639 @@
                 }
             }
         },
+        "/submissions": {
+            "get": {
+                "operationId": "submissions.index",
+                "summary": "Filings, newest first. Filter by `status` or `document_id`",
+                "tags": [
+                    "Submission"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/SubmissionStatus"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "document_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `SubmissionResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SubmissionCollection"
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "current_page": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "to",
+                                                "from",
+                                                "total",
+                                                "per_page",
+                                                "last_page",
+                                                "current_page"
+                                            ]
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/submissions/{submission}": {
+            "get": {
+                "operationId": "submissions.show",
+                "tags": [
+                    "Submission"
+                ],
+                "parameters": [
+                    {
+                        "name": "submission",
+                        "in": "path",
+                        "required": true,
+                        "description": "The submission ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`SubmissionResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SubmissionResource"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/documents/{document}/submissions": {
+            "post": {
+                "operationId": "submissions.store",
+                "summary": "File a document through its profile's pathway. The filing is sent by the queue; poll it,\nor wait for the hourly check to fill in the authority's reference number",
+                "tags": [
+                    "Submission"
+                ],
+                "parameters": [
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "description": "The document ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "activity_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "IMPORT",
+                                            "EXPORT",
+                                            "DOMESTIC"
+                                        ]
+                                    },
+                                    "country_of_activity": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "minLength": 2,
+                                        "maxLength": 2
+                                    },
+                                    "border_cross_country": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "minLength": 2,
+                                        "maxLength": 2
+                                    },
+                                    "description_of_goods": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 150
+                                    },
+                                    "net_weight_kg": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "geolocation_confidential": {
+                                        "type": "boolean"
+                                    },
+                                    "comment": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 2000
+                                    }
+                                },
+                                "required": [
+                                    "activity_type"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "`SubmissionResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SubmissionResource"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/submissions/{submission}/retry": {
+            "post": {
+                "operationId": "submissions.retry",
+                "summary": "Send a failed filing again",
+                "tags": [
+                    "Submission"
+                ],
+                "parameters": [
+                    {
+                        "name": "submission",
+                        "in": "path",
+                        "required": true,
+                        "description": "The submission ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "`SubmissionResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SubmissionResource"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/submissions/{submission}/check": {
+            "post": {
+                "operationId": "submissions.check",
+                "summary": "Ask the authority for its answer now instead of waiting for the hourly check",
+                "tags": [
+                    "Submission"
+                ],
+                "parameters": [
+                    {
+                        "name": "submission",
+                        "in": "path",
+                        "required": true,
+                        "description": "The submission ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`SubmissionResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SubmissionResource"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/submission-credentials": {
+            "get": {
+                "operationId": "submission-credentials.index",
+                "summary": "Every filing pathway, with whether this workspace has set its credentials",
+                "tags": [
+                    "SubmissionCredential"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `SubmissionPathwayResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SubmissionPathwayCollection"
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "current_page": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "to",
+                                                "from",
+                                                "total",
+                                                "per_page",
+                                                "last_page",
+                                                "current_page"
+                                            ]
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/submission-credentials/{pathway}": {
+            "put": {
+                "operationId": "submission-credentials.update",
+                "summary": "Set or replace the workspace's credentials for a pathway. They are stored encrypted and never returned",
+                "tags": [
+                    "SubmissionCredential"
+                ],
+                "parameters": [
+                    {
+                        "name": "pathway",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "`SubmissionPathwayResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SubmissionPathwayResource"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFoundHttpException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/sync/bootstrap": {
             "get": {
                 "operationId": "sync.bootstrap",
@@ -9618,6 +10251,174 @@
                     "kind"
                 ],
                 "title": "StoreSiteRequest"
+            },
+            "SubmissionCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/SubmissionResource"
+                },
+                "title": "SubmissionCollection"
+            },
+            "SubmissionPathwayCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/SubmissionPathwayResource"
+                },
+                "title": "SubmissionPathwayCollection"
+            },
+            "SubmissionPathwayResource": {
+                "type": "object",
+                "properties": {
+                    "pathway": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "environments": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "configured": {
+                        "type": "boolean"
+                    },
+                    "environment": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "inputs": {
+                        "type": "array",
+                        "description": "Names of the inputs a filing takes. @var list<string>",
+                        "items": {}
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "pathway",
+                    "label",
+                    "environments",
+                    "configured",
+                    "environment",
+                    "inputs",
+                    "updated_at"
+                ],
+                "title": "SubmissionPathwayResource"
+            },
+            "SubmissionResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "document_id": {
+                        "type": "string"
+                    },
+                    "document_number": {
+                        "type": "string"
+                    },
+                    "pathway": {
+                        "type": "string"
+                    },
+                    "environment": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/SubmissionStatus"
+                    },
+                    "external_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The authority's id for the filing, such as the TRACES DDS identifier."
+                    },
+                    "reference_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "verification_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "detail": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The authority's message, or why sending failed."
+                    },
+                    "attempts": {
+                        "type": "integer"
+                    },
+                    "inputs": {
+                        "type": "object",
+                        "additionalProperties": {}
+                    },
+                    "submitted_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "checked_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "document_id",
+                    "pathway",
+                    "environment",
+                    "status",
+                    "external_id",
+                    "reference_number",
+                    "verification_number",
+                    "detail",
+                    "attempts",
+                    "inputs",
+                    "submitted_at",
+                    "checked_at",
+                    "created_at"
+                ],
+                "title": "SubmissionResource"
+            },
+            "SubmissionStatus": {
+                "type": "string",
+                "description": "Where a document stands with the authority it was filed with.\n| |\n|---|\n| `queued` <br/> Waiting for the queue worker to send it. |\n| `submitted` <br/> Accepted for processing; the authority has not issued its reference yet. |\n| `available` <br/> Registered, with a reference number later shipments can cite. |\n| `rejected` <br/>  |\n| `withdrawn` <br/>  |\n| `failed` <br/> Not sent: bad credentials, a refused request or the service unreachable. Can be retried. |",
+                "enum": [
+                    "queued",
+                    "submitted",
+                    "available",
+                    "rejected",
+                    "withdrawn",
+                    "failed"
+                ],
+                "title": "SubmissionStatus"
             },
             "SyncResultResource": {
                 "type": "object",

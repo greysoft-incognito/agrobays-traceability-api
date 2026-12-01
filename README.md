@@ -147,6 +147,15 @@ profile that implements `DeclaresDictionaryKeys` names the facts it reads; `php 
 profiles:enable {workspace} {profile} [--active]` adds it to the workspace's `enabled_profiles`
 and creates those keys, owned by the profile. `active_profile` stays the default for lot checks.
 
+## Filing with authorities
+
+A profile that implements `SubmitsDocuments` names a filing pathway, and a `SubmissionAdapter`
+registered in `SubmissionAdapters` sends its documents to the authority. Each workspace stores
+its own encrypted credentials per pathway (`submission_credentials`). `DocumentSubmitter` queues
+a filing (`submissions`), the queue sends it once, and `submissions:check` collects the
+authority's reference numbers hourly. EU Deforestation files with TRACES; setup is in
+[docs/submissions/eu-traces.md](docs/submissions/eu-traces.md).
+
 ## Module layout
 
 | Namespace | Holds | May depend on |

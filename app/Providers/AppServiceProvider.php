@@ -6,6 +6,8 @@ use App\Core\Capture\Schemas\EventSchemaRegistry;
 use App\Core\Tenancy\JobTenancy;
 use App\Core\Tenancy\TenantContext;
 use App\Helpers\Provider;
+use App\Profiles\EuDeforestation\Traces\TracesAdapter;
+use App\Trace\Assurance\SubmissionAdapters;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Queue;
@@ -23,6 +25,12 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->scoped(TenantContext::class);
         $this->app->scoped(JobTenancy::class);
+        $this->app->singleton(SubmissionAdapters::class, function ($app) {
+            $adapters = new SubmissionAdapters;
+            $adapters->register($app->make(TracesAdapter::class));
+
+            return $adapters;
+        });
         $this->app->singleton(EventSchemaRegistry::class, fn () => new EventSchemaRegistry(
             base_path('schemas/events')
         ));
