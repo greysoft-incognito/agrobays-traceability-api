@@ -10,8 +10,9 @@ use App\Http\Controllers\Registry\SiteController;
 use Illuminate\Support\Facades\Route;
 
 $managers = 'role:'.collect(AccessLevel::registryManagers())->pluck('value')->implode('|');
+$capturers = 'role:'.collect(AccessLevel::capturers())->pluck('value')->implode('|');
 
-Route::middleware(['auth:sanctum', 'tenant'])->group(function () use ($managers) {
+Route::middleware(['auth:sanctum', 'tenant'])->group(function () use ($managers, $capturers) {
     Route::get('actors/summary', [ActorController::class, 'summary'])->name('actors.summary');
     Route::apiResource('actors', ActorController::class)->only(['index', 'show']);
     Route::apiResource('sites', SiteController::class)->only(['index']);
@@ -19,7 +20,7 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () use ($managers)
     Route::get('commodities', [CommodityController::class, 'index'])->name('commodities.index');
     Route::get('data-dictionary', [DictionaryController::class, 'index'])->name('data-dictionary.index');
     Route::get('facts', [FactController::class, 'index'])->name('facts.index');
-    Route::post('facts', [FactController::class, 'store'])->name('facts.store');
+    Route::post('facts', [FactController::class, 'store'])->middleware($capturers)->name('facts.store');
 
     Route::middleware($managers)->group(function () {
         Route::apiResource('actors', ActorController::class)->only(['store', 'update']);
