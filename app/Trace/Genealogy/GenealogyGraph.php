@@ -160,7 +160,7 @@ class GenealogyGraph
             ],
             BatchKind::GRADED => [__('Grade :grade · :amount', ['grade' => $batch->grade, 'amount' => $amount]), []],
             BatchKind::CRATE => [
-                collect([$amount, $this->pieces($batch)])->filter()->implode(' · '),
+                collect([$amount, $batch->commodity?->pieces($batch->quantity, $batch->unit)])->filter()->implode(' · '),
                 [__('Packed :date', ['date' => $batch->produced_at->isoFormat('ddd D MMM')])],
             ],
         };
@@ -229,18 +229,5 @@ class GenealogyGraph
         }
 
         return $this->disclosure->showsIdentities() ? $origin->name : ($origin->actor?->pseudonym ?? $origin->code);
-    }
-
-    protected function pieces(Batch $batch): ?string
-    {
-        $commodity = $batch->commodity;
-
-        if (! $commodity?->pieces_per_unit || $batch->unit !== $commodity->unit || ! $commodity->piece_name) {
-            return null;
-        }
-
-        $count = (int) round($batch->quantity * $commodity->pieces_per_unit);
-
-        return $count.' '.str($commodity->piece_name)->plural($count);
     }
 }

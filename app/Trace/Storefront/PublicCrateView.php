@@ -52,10 +52,7 @@ class PublicCrateView
     protected function facts(Batch $crate, ?Batch $harvest, ?Origin $origin, bool $named, int $farms): array
     {
         $commodity = $crate->commodity;
-        $count = $commodity?->pieces_per_unit && $crate->unit === $commodity->unit && $commodity->piece_name
-            ? (int) round($crate->quantity * $commodity->pieces_per_unit)
-            : null;
-        $pieces = $count ? $count.' '.str($commodity->piece_name)->plural($count) : null;
+        $pieces = $commodity?->pieces($crate->quantity, $crate->unit);
 
         return collect([
             [__('Farm'), $origin ? ($named ? $origin->name : ($origin->actor?->pseudonym ?? $origin->code)) : null],
@@ -102,9 +99,7 @@ class PublicCrateView
     protected function place(Batch $lot): string
     {
         $siteRef = $lot->createdBy?->site_id;
-        $site = $siteRef
-            ? Site::where('code', $siteRef)->when(str()->isUuid($siteRef), fn ($query) => $query->orWhere('id', $siteRef))->first()
-            : null;
+        $site = $siteRef ? Site::referencedBy([$siteRef])->first() : null;
 
         return collect([$site?->name, $lot->produced_at->isoFormat(self::DATE)])->filter()->implode(' · ');
     }

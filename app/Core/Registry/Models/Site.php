@@ -4,6 +4,7 @@ namespace App\Core\Registry\Models;
 
 use App\Core\Registry\Enums\SiteKind;
 use App\Core\Tenancy\Concerns\BelongsToTenant;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
@@ -27,5 +28,17 @@ class Site extends Model
     protected function casts(): array
     {
         return ['kind' => SiteKind::class];
+    }
+
+    /**
+     * Sites named by code or id, as event envelopes reference them.
+     *
+     * @param  array<int, string>  $refs
+     */
+    public function scopeReferencedBy(Builder $query, array $refs): void
+    {
+        $ids = array_values(array_filter($refs, fn (string $ref) => str()->isUuid($ref)));
+
+        $query->where(fn ($inner) => $inner->whereIn('code', $refs)->when($ids, fn ($any) => $any->orWhereIn('id', $ids)));
     }
 }

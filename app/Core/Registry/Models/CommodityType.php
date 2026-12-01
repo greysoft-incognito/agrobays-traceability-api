@@ -38,4 +38,18 @@ class CommodityType extends Model
             'stages' => 'collection',
         ];
     }
+
+    /**
+     * The piece count of a quantity in this commodity's unit, e.g. "30 eggs".
+     */
+    public function pieces(float $quantity, string $unit): ?string
+    {
+        if (! $this->pieces_per_unit || ! $this->piece_name || $unit !== $this->unit) {
+            return null;
+        }
+
+        $count = (int) round($quantity * $this->pieces_per_unit);
+
+        return $count.' '.str($this->piece_name)->plural($count);
+    }
 }
