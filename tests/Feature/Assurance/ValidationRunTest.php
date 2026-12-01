@@ -25,7 +25,7 @@ class ValidationRunTest extends TestCase
         $this->buildChains();
     }
 
-    public function test_profiles_list_enabled_available_and_planned_ones(): void
+    public function test_profiles_list_enabled_and_available_ones(): void
     {
         $this->getJson('/api/v1/profiles')
             ->assertOk()
@@ -34,8 +34,8 @@ class ValidationRunTest extends TestCase
             ->assertJsonPath('data.0.latest_version_id', $this->domestic->id)
             ->assertJsonPath('data.1.slug', 'eu-deforestation')
             ->assertJsonPath('data.1.status', 'available')
-            ->assertJsonPath('data.2.status', 'planned')
-            ->assertJsonPath('data.2.latest_version_id', null)
+            ->assertJsonPath('data.2.slug', 'us-food-safety')
+            ->assertJsonPath('data.2.status', 'available')
             ->assertJsonPath('meta.total', 3);
 
         $this->getJson("/api/v1/profile-versions/{$this->domestic->id}")
