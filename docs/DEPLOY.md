@@ -50,7 +50,8 @@ On a managed service where `CREATE EXTENSION postgis` needs the admin role, run
 that line as the admin before the first migration. The `enable_postgis` migration
 skips the step when the extension already exists.
 
-You don't need `traceability_test` in production. Delete that line, or the database it creates.
+Tests never run on the server. They run on GitHub Actions on every push, which creates
+its own throwaway database.
 
 ## 3. Environment
 

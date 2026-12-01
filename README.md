@@ -13,8 +13,10 @@ only read from the core. Built on [toneflix/laravel-op](https://github.com/tonef
 ## Setup
 
 ```bash
-# As a Postgres superuser: creates the non-superuser app role, both databases and PostGIS.
+# As a Postgres superuser: creates the non-superuser app role, the database and PostGIS.
 psql -U postgres -v app_password="'secret'" -f scripts/db/provision.sql
+# Only on machines that run the test suite (your laptop; CI does this itself).
+psql -U postgres -v app_password="'secret'" -v db_name=traceability_test -f scripts/db/provision.sql
 
 composer install
 cp .env.example .env
