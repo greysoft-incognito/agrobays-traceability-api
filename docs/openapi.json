@@ -267,6 +267,323 @@
                 }
             }
         },
+        "/actors/summary": {
+            "get": {
+                "operationId": "actors.summary",
+                "summary": "Counts of actors by type and by verification status",
+                "tags": [
+                    "Actor"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ActorSummaryResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/actors": {
+            "get": {
+                "operationId": "actors.index",
+                "summary": "List actors, filtered by type, verification status or a code/pseudonym search",
+                "tags": [
+                    "Actor"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ActorCollection"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total",
+                                                "from",
+                                                "to"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "actors.store",
+                "summary": "Register an actor with their identity",
+                "tags": [
+                    "Actor"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreActorRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 201
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ActorResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/actors/{actor}": {
+            "get": {
+                "operationId": "actors.show",
+                "tags": [
+                    "Actor"
+                ],
+                "parameters": [
+                    {
+                        "name": "actor",
+                        "in": "path",
+                        "required": true,
+                        "description": "The actor ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ActorResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "actors.update",
+                "summary": "Change an actor's roles, site or verification status",
+                "tags": [
+                    "Actor"
+                ],
+                "parameters": [
+                    {
+                        "name": "actor",
+                        "in": "path",
+                        "required": true,
+                        "description": "The actor ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateActorRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 202
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ActorResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/auth/login": {
             "post": {
                 "operationId": "login",
@@ -528,6 +845,89 @@
                 }
             }
         },
+        "/commodities": {
+            "get": {
+                "operationId": "commodities.index",
+                "summary": "Commodity types configured for the tenant",
+                "tags": [
+                    "Commodity"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/CommodityTypeCollection"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total",
+                                                "from",
+                                                "to"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/admin/configurations": {
             "get": {
                 "operationId": "configurations.index",
@@ -765,6 +1165,146 @@
                 }
             }
         },
+        "/data-dictionary": {
+            "get": {
+                "operationId": "data-dictionary.index",
+                "summary": "The tenant's data dictionary, optionally for one group (such as `hygiene`) or subject",
+                "tags": [
+                    "Dictionary"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/DictionaryKeyCollection"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total",
+                                                "from",
+                                                "to"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "data-dictionary.store",
+                "summary": "Add a tenant-owned dictionary key",
+                "tags": [
+                    "Dictionary"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreDictionaryKeyRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 201
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/DictionaryKeyResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/schemas/events": {
             "get": {
                 "operationId": "schemas.events.index",
@@ -793,6 +1333,43 @@
                                         },
                                         "data": {
                                             "$ref": "#/components/schemas/EventSchemaCollection"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total",
+                                                "from",
+                                                "to"
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -916,6 +1493,176 @@
                     }
                 },
                 "security": []
+            }
+        },
+        "/facts": {
+            "get": {
+                "operationId": "facts.index",
+                "summary": "Facts about one subject. Pass `current=1` for only the newest value per key",
+                "tags": [
+                    "Fact"
+                ],
+                "parameters": [
+                    {
+                        "name": "subject_type",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/components/schemas/FactSubject"
+                        }
+                    },
+                    {
+                        "name": "subject_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "current",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/FactCollection"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total",
+                                                "from",
+                                                "to"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "facts.store",
+                "summary": "Record a fact checked against the data dictionary",
+                "tags": [
+                    "Fact"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreFactRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 201
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/FactResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
             }
         },
         "/auth/reset-password/check-code": {
@@ -1663,6 +2410,216 @@
                 }
             }
         },
+        "/origins": {
+            "get": {
+                "operationId": "origins.index",
+                "summary": "List origins, optionally for one actor or of one kind",
+                "tags": [
+                    "Origin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/OriginCollection"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total",
+                                                "from",
+                                                "to"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "origins.store",
+                "summary": "Register an origin from a GeoJSON Point (point, facility) or Polygon (plot)",
+                "tags": [
+                    "Origin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreOriginRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 201
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/OriginResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/origins/{origin}": {
+            "get": {
+                "operationId": "origins.show",
+                "tags": [
+                    "Origin"
+                ],
+                "parameters": [
+                    {
+                        "name": "origin",
+                        "in": "path",
+                        "required": true,
+                        "description": "The origin ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OriginResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "actor"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/auth/forgot-password": {
             "post": {
                 "operationId": "password.email",
@@ -1719,6 +2676,204 @@
                                             "required": [
                                                 "message"
                                             ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/auth/otp/request": {
+            "post": {
+                "operationId": "auth.otp.request",
+                "summary": "Send a sign-in code by SMS. Always answers the same way, whether or not the phone is registered",
+                "tags": [
+                    "PhoneLogin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "phone": {
+                                        "type": "string",
+                                        "maxLength": 24
+                                    }
+                                },
+                                "required": [
+                                    "phone"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 202
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "expires_in": {
+                                                            "type": "integer",
+                                                            "const": 600
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "expires_in"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/auth/otp/verify": {
+            "post": {
+                "operationId": "auth.otp.verify",
+                "summary": "Exchange a sign-in code for a long-lived device token and the field actor",
+                "tags": [
+                    "PhoneLogin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "phone": {
+                                        "type": "string",
+                                        "maxLength": 24
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "minLength": 6,
+                                        "maxLength": 6
+                                    },
+                                    "device_name": {
+                                        "type": "string",
+                                        "maxLength": 120
+                                    }
+                                },
+                                "required": [
+                                    "phone",
+                                    "code",
+                                    "device_name"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 202
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/AuthSessionResource"
                                         }
                                     },
                                     "required": [
@@ -1869,6 +3024,144 @@
                     }
                 },
                 "security": []
+            }
+        },
+        "/sites": {
+            "get": {
+                "operationId": "sites.index",
+                "tags": [
+                    "Site"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/SiteCollection"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total",
+                                                "from",
+                                                "to"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "sites.store",
+                "tags": [
+                    "Site"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreSiteRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 201
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/SiteResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
             }
         },
         "/admin/users": {
@@ -2738,6 +4031,140 @@
             }
         },
         "schemas": {
+            "ActorCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/ActorResource"
+                },
+                "title": "ActorCollection"
+            },
+            "ActorResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/ActorType"
+                    },
+                    "roles": {
+                        "type": "object"
+                    },
+                    "pseudonym": {
+                        "type": "string"
+                    },
+                    "verification_status": {
+                        "$ref": "#/components/schemas/VerificationStatus"
+                    },
+                    "site_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "user_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "identity": {
+                        "type": "object",
+                        "properties": {
+                            "legal_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "phone": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "documents": {
+                                "type": "array",
+                                "items": {}
+                            }
+                        },
+                        "required": [
+                            "legal_name",
+                            "phone",
+                            "documents"
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "code",
+                    "type",
+                    "roles",
+                    "pseudonym",
+                    "verification_status",
+                    "site_id",
+                    "user_id",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "ActorResource"
+            },
+            "ActorSummaryResource": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "string"
+                    },
+                    "by_type": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer"
+                        }
+                    },
+                    "by_verification_status": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer"
+                        }
+                    }
+                },
+                "required": [
+                    "total",
+                    "by_type",
+                    "by_verification_status"
+                ],
+                "title": "ActorSummaryResource"
+            },
+            "ActorType": {
+                "type": "string",
+                "enum": [
+                    "producer",
+                    "aggregator",
+                    "processor",
+                    "distributor",
+                    "transporter",
+                    "buyer",
+                    "agent"
+                ],
+                "title": "ActorType"
+            },
             "AuthSessionResource": {
                 "type": "object",
                 "properties": {
@@ -2755,6 +4182,17 @@
                     },
                     "user": {
                         "$ref": "#/components/schemas/UserResource"
+                    },
+                    "actor": {
+                        "anyOf": [
+                            {
+                                "description": "The signed-in field actor, present on phone sign in when the user is registered as an actor.",
+                                "$ref": "#/components/schemas/FieldActorResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
                     }
                 },
                 "required": [
@@ -2764,6 +4202,70 @@
                     "user"
                 ],
                 "title": "AuthSessionResource"
+            },
+            "CaptureMethod": {
+                "type": "string",
+                "enum": [
+                    "gps",
+                    "map_drawn",
+                    "imported"
+                ],
+                "title": "CaptureMethod"
+            },
+            "CommodityTypeCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/CommodityTypeResource"
+                },
+                "title": "CommodityTypeCollection"
+            },
+            "CommodityTypeResource": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "unit": {
+                        "type": "string"
+                    },
+                    "pieces_per_unit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "piece_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "grades": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "stages": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "key",
+                    "name",
+                    "unit",
+                    "pieces_per_unit",
+                    "piece_name",
+                    "grades",
+                    "stages"
+                ],
+                "title": "CommodityTypeResource"
             },
             "Configuration": {
                 "type": "object",
@@ -2843,6 +4345,69 @@
                 ],
                 "title": "Configuration"
             },
+            "DictionaryKeyCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/DictionaryKeyResource"
+                },
+                "title": "DictionaryKeyCollection"
+            },
+            "DictionaryKeyResource": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "group": {
+                        "type": "string"
+                    },
+                    "value_type": {
+                        "$ref": "#/components/schemas/ValueType"
+                    },
+                    "unit": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "subjects": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "owner": {
+                        "type": "string"
+                    },
+                    "help": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "key",
+                    "label",
+                    "group",
+                    "value_type",
+                    "unit",
+                    "options",
+                    "subjects",
+                    "owner",
+                    "help"
+                ],
+                "title": "DictionaryKeyResource"
+            },
             "EventSchemaCollection": {
                 "type": "array",
                 "items": {
@@ -2877,6 +4442,149 @@
                     "example_url"
                 ],
                 "title": "EventSchemaResource"
+            },
+            "FactCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/FactResource"
+                },
+                "title": "FactCollection"
+            },
+            "FactResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "subject_type": {
+                        "type": "string"
+                    },
+                    "subject_id": {
+                        "type": "string"
+                    },
+                    "key": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": [
+                            "string",
+                            "number",
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "unit": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "evidence_file_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "recorded_by": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "event_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "recorded_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "subject_type",
+                    "subject_id",
+                    "key",
+                    "value",
+                    "unit",
+                    "evidence_file_id",
+                    "recorded_by",
+                    "event_id",
+                    "recorded_at"
+                ],
+                "title": "FactResource"
+            },
+            "FactSubject": {
+                "type": "string",
+                "enum": [
+                    "actor",
+                    "origin",
+                    "batch"
+                ],
+                "title": "FactSubject"
+            },
+            "FieldActorResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/ActorType"
+                    },
+                    "roles": {
+                        "type": "object"
+                    },
+                    "tenant": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "site": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/SiteResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "code",
+                    "name",
+                    "type",
+                    "roles",
+                    "tenant",
+                    "site"
+                ],
+                "title": "FieldActorResource"
             },
             "HttpStatus": {
                 "type": "integer",
@@ -2985,6 +4693,395 @@
                 ],
                 "title": "NotificationTemplateResource"
             },
+            "OriginCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/OriginResource"
+                },
+                "title": "OriginCollection"
+            },
+            "OriginKind": {
+                "type": "string",
+                "enum": [
+                    "point",
+                    "polygon",
+                    "facility"
+                ],
+                "title": "OriginKind"
+            },
+            "OriginResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/OriginKind"
+                    },
+                    "actor_id": {
+                        "type": "string"
+                    },
+                    "site_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "geometry": {
+                        "type": "object",
+                        "description": "GeoJSON Point or Polygon in WGS84, exactly as captured.",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "enum": [
+                                    "Point",
+                                    "Polygon"
+                                ]
+                            },
+                            "coordinates": {
+                                "type": "array",
+                                "items": {}
+                            }
+                        },
+                        "required": [
+                            "type",
+                            "coordinates"
+                        ]
+                    },
+                    "accuracy_m": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "capture_method": {
+                        "$ref": "#/components/schemas/CaptureMethod"
+                    },
+                    "area_ha": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "Plot area in hectares, for polygons only."
+                    },
+                    "actor": {
+                        "$ref": "#/components/schemas/ActorResource"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "code",
+                    "name",
+                    "kind",
+                    "actor_id",
+                    "site_id",
+                    "geometry",
+                    "accuracy_m",
+                    "capture_method",
+                    "area_ha",
+                    "created_at"
+                ],
+                "title": "OriginResource"
+            },
+            "SiteCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/SiteResource"
+                },
+                "title": "SiteCollection"
+            },
+            "SiteKind": {
+                "type": "string",
+                "enum": [
+                    "farm",
+                    "collection_point",
+                    "cold_room",
+                    "depot",
+                    "office"
+                ],
+                "title": "SiteKind"
+            },
+            "SiteResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/SiteKind"
+                    }
+                },
+                "required": [
+                    "id",
+                    "code",
+                    "name",
+                    "kind"
+                ],
+                "title": "SiteResource"
+            },
+            "StoreActorRequest": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "$ref": "#/components/schemas/ActorType"
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ActorType"
+                        },
+                        "minItems": 1
+                    },
+                    "legal_name": {
+                        "type": "string",
+                        "maxLength": 160
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 24
+                    },
+                    "documents": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "kind": {
+                                    "type": "string",
+                                    "maxLength": 40
+                                },
+                                "number": {
+                                    "type": "string",
+                                    "maxLength": 64
+                                }
+                            },
+                            "required": [
+                                "kind",
+                                "number"
+                            ]
+                        },
+                        "maxItems": 10
+                    },
+                    "site_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "user_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "type",
+                    "legal_name"
+                ],
+                "title": "StoreActorRequest"
+            },
+            "StoreDictionaryKeyRequest": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_.]{1,63}$"
+                    },
+                    "label": {
+                        "type": "string",
+                        "maxLength": 160
+                    },
+                    "group": {
+                        "type": "string",
+                        "maxLength": 32
+                    },
+                    "value_type": {
+                        "$ref": "#/components/schemas/ValueType"
+                    },
+                    "unit": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 16
+                    },
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "maxLength": 64
+                        }
+                    },
+                    "subjects": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FactSubject"
+                        },
+                        "minItems": 1
+                    },
+                    "help": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    }
+                },
+                "required": [
+                    "key",
+                    "label",
+                    "value_type",
+                    "subjects"
+                ],
+                "title": "StoreDictionaryKeyRequest"
+            },
+            "StoreFactRequest": {
+                "type": "object",
+                "properties": {
+                    "subject_type": {
+                        "$ref": "#/components/schemas/FactSubject"
+                    },
+                    "subject_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "key": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "value": {
+                        "type": "string"
+                    },
+                    "unit": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 16
+                    },
+                    "evidence_file_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "subject_type",
+                    "subject_id",
+                    "key",
+                    "value"
+                ],
+                "title": "StoreFactRequest"
+            },
+            "StoreOriginRequest": {
+                "type": "object",
+                "properties": {
+                    "actor_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "site_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 160
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/OriginKind"
+                    },
+                    "geometry": {
+                        "type": "object",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "enum": [
+                                    "Point",
+                                    "Polygon"
+                                ]
+                            },
+                            "coordinates": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "minItems": 1
+                            }
+                        },
+                        "required": [
+                            "type",
+                            "coordinates"
+                        ]
+                    },
+                    "accuracy_m": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 100000
+                    },
+                    "capture_method": {
+                        "$ref": "#/components/schemas/CaptureMethod"
+                    }
+                },
+                "required": [
+                    "actor_id",
+                    "name",
+                    "kind",
+                    "geometry",
+                    "capture_method"
+                ],
+                "title": "StoreOriginRequest"
+            },
+            "StoreSiteRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 160
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/SiteKind"
+                    }
+                },
+                "required": [
+                    "name",
+                    "kind"
+                ],
+                "title": "StoreSiteRequest"
+            },
             "TenantResource": {
                 "type": "object",
                 "properties": {
@@ -3030,6 +5127,29 @@
                     "suspended"
                 ],
                 "title": "TenantStatus"
+            },
+            "UpdateActorRequest": {
+                "type": "object",
+                "properties": {
+                    "roles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ActorType"
+                        },
+                        "minItems": 1
+                    },
+                    "verification_status": {
+                        "$ref": "#/components/schemas/VerificationStatus"
+                    },
+                    "site_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    }
+                },
+                "title": "UpdateActorRequest"
             },
             "UserCollection": {
                 "type": "array",
@@ -3208,6 +5328,28 @@
                     "access_data"
                 ],
                 "title": "UserResource"
+            },
+            "ValueType": {
+                "type": "string",
+                "enum": [
+                    "string",
+                    "number",
+                    "integer",
+                    "boolean",
+                    "date",
+                    "enum",
+                    "file"
+                ],
+                "title": "ValueType"
+            },
+            "VerificationStatus": {
+                "type": "string",
+                "enum": [
+                    "unverified",
+                    "verified",
+                    "rejected"
+                ],
+                "title": "VerificationStatus"
             }
         },
         "responses": {
