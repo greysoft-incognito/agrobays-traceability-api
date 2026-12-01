@@ -18,9 +18,6 @@ client whose data must stay in-country.
 ## 1. Server requirements
 
 - PHP 8.3+ with `pdo_pgsql`, `pgsql`, `bcmath`, `intl`, `gd`, `zip`, `mbstring`, `redis` (if using Redis)
-- Composer 2
-- nginx (or another web server that can pass to PHP-FPM)
-- Supervisor (or systemd) to keep the queue worker running
 - Outbound HTTPS to your SMS provider (KudiSMS or Twilio)
 
 ## 2. Provision the database
@@ -50,9 +47,6 @@ On a managed service where `CREATE EXTENSION postgis` needs the admin role, run
 that line as the admin before the first migration. The `enable_postgis` migration
 skips the step when the extension already exists.
 
-Tests never run on the server. They run on GitHub Actions on every push, which creates
-its own throwaway database.
-
 ## 3. Environment
 
 Copy `.env.example` to `.env` on the server and set at least:
@@ -77,8 +71,6 @@ Leave `PAYSTACK_*` and Stripe keys unset. Payments are out of scope and not rout
 > (legal names, phones, ID documents) are encrypted with it, and actor phone lookups use
 > an HMAC keyed by it. A new key makes existing identities unreadable. To rotate, put the
 > old key in `APP_PREVIOUS_KEYS` and re-encrypt the identities before you remove it.
-
-Keep `.env` out of the repository and readable only by the deploy user.
 
 ## 4. First deploy
 
@@ -109,51 +101,16 @@ Set the SMS channel for field sign-in in the runtime configuration (stored in th
 
 ## 5. Web server
 
-Point nginx at `public/`:
+Use the standard Laravel nginx config with root `/var/www/traceability-api/public` and
+`client_max_body_size 20m` for evidence uploads.
 
-```nginx
-server {
-    listen 443 ssl http2;
-    server_name api.example.com;
-    root /var/www/traceability-api/public;
-    index index.php;
-
-    client_max_body_size 20m;
-
-    location / {
-        try_files $uri $uri/ /index.php?$query_string;
-    }
-
-    location ~ \.php$ {
-        include fastcgi_params;
-        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
-        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
-    }
-}
-```
-
-Terminate TLS at nginx or at the load balancer. If a load balancer terminates TLS,
-add its address to `trustProxies(at: ...)` in `bootstrap/app.php` so the app reads the
-`X-Forwarded-*` headers. URLs are generated as HTTPS when `APP_ENV=production`.
+If a load balancer terminates TLS, add its address to `trustProxies(at: ...)` in
+`bootstrap/app.php` so the app reads the `X-Forwarded-*` headers. URLs are generated as HTTPS when `APP_ENV=production`.
 
 ## 6. Queue worker and scheduler
 
-Supervisor program (`/etc/supervisor/conf.d/traceability-worker.conf`):
-
-```ini
-[program:traceability-worker]
-command=php /var/www/traceability-api/artisan queue:work --tries=3 --max-time=3600
-user=www-data
-numprocs=2
-process_name=%(program_name)s_%(process_num)02d
-autostart=true
-autorestart=true
-stopwaitsecs=3600
-redirect_stderr=true
-stdout_logfile=/var/www/traceability-api/storage/logs/worker.log
-```
-
-`scripts/generate-supervisor-config.sh www-data 2 database` writes a similar file.
+`scripts/generate-supervisor-config.sh www-data 2 database` writes the Supervisor config
+for the worker.
 
 Cron for the deploy user:
 
@@ -189,7 +146,6 @@ Do not run `db:seed` on later deploys, except when a release note asks for a spe
 - Turn on automated daily backups with point-in-time recovery on the database (at least 14 days).
 - Back up `storage/app` (uploaded evidence files) on the same schedule, or put uploads in object storage with versioning.
 - Store `APP_KEY` separately from the database backup, in a secrets manager. A database backup can't be read without it.
-- Rehearse a restore into a staging database before the pilot goes live.
 
 The `events` and `facts` tables are append-only, and a trigger rejects UPDATE and
 DELETE on them. Never fix production data by editing those rows. Record a
