@@ -13,8 +13,10 @@ only read from the core. Built on [toneflix/laravel-op](https://github.com/tonef
 ## Setup
 
 ```bash
-# As a Postgres superuser: creates the non-superuser app role, both databases and PostGIS.
+# As a Postgres superuser: creates the non-superuser app role, the database and PostGIS.
 psql -U postgres -v app_password="'secret'" -f scripts/db/provision.sql
+# Test database
+psql -U postgres -v app_password="'secret'" -v db_name=traceability_test -f scripts/db/provision.sql
 
 composer install
 cp .env.example .env
@@ -31,7 +33,7 @@ For production, follow [docs/DEPLOY.md](docs/DEPLOY.md).
 ## Checks
 
 ```bash
-php artisan test                    # uses the agrobays_test database
+php artisan test                    # uses the traceability_test database
 vendor/bin/pint --test              # code style
 vendor/bin/deptrac analyse          # module boundaries
 php artisan scramble:export         # regenerate docs/openapi.json (CI fails if it drifts)

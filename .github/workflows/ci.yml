@@ -37,7 +37,7 @@ jobs:
       - name: Provision database
         env:
           PGPASSWORD: postgres
-        run: psql -h 127.0.0.1 -U postgres -v app_password="'secret'" -f scripts/db/provision.sql
+        run: psql -h 127.0.0.1 -U postgres -v app_password="'secret'" -v db_name=traceability_test -f scripts/db/provision.sql
 
       - name: Prepare environment
         run: |
