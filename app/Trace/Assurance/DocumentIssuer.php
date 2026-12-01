@@ -6,6 +6,7 @@ use App\Core\Assurance\Models\Document;
 use App\Core\Assurance\Models\ValidationRun;
 use App\Core\Support\CanonicalJson;
 use App\Core\Support\CodeSequence;
+use App\Trace\Assurance\Contracts\IssuesPackage;
 use App\Trace\Assurance\Contracts\ProfileDefinition;
 use Illuminate\Validation\ValidationException;
 
@@ -59,6 +60,10 @@ class DocumentIssuer
             ],
             'lineage' => $snapshot->mainPath(),
         ];
+
+        if ($profile instanceof IssuesPackage) {
+            $content['package'] = $profile->package($snapshot);
+        }
 
         return Document::create([
             'number' => $number,

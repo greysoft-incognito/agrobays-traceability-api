@@ -12,6 +12,7 @@ use App\Enums\HttpStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Assurance\DocumentCollection;
 use App\Http\Resources\Assurance\DocumentResource;
+use App\Profiles\ProfileCatalog;
 use App\Trace\Assurance\DocumentIssuer;
 use App\Trace\Assurance\DocumentPdf;
 use Illuminate\Http\Request;
@@ -61,21 +62,28 @@ class DocumentController extends Controller
     }
 
     /**
-     * The document as a PDF, or as the JSON package whose SHA-256 is the content hash.
+     * The document in one of its download formats.
+     *
+     * `pdf`, the canonical `json` package whose SHA-256 is the content hash, or a package format of
+     * the issuing profile. The document's `downloads` lists them.
      */
-    public function download(Request $request, Document $document, DocumentPdf $pdf, AccessAudit $audit): Response
+    public function download(Request $request, Document $document, DocumentPdf $pdf, AccessAudit $audit, ProfileCatalog $catalog): Response
     {
-        $request->validate(['format' => ['nullable', Rule::in(['pdf', 'json'])]]);
+        $formats = $catalog->documentFormats($document->content['profile_version']);
+
+        $request->validate(['format' => ['nullable', Rule::in(array_keys($formats->all()))]]);
 
         $format = $request->input('format', 'pdf');
         $audit->allowed(AccessAction::DOCUMENT_DOWNLOADED, $document->number, ['format' => $format]);
 
-        $body = $format === 'json'
-            ? CanonicalJson::encode($document->content)
-            : $pdf->render($document, app(TenantContext::class)->tenant()?->name ?? config('app.name'));
+        $body = match ($format) {
+            'json' => CanonicalJson::encode($document->content),
+            'pdf' => $pdf->render($document, app(TenantContext::class)->tenant()?->name ?? config('app.name')),
+            default => $formats->render($document->content, $format),
+        };
 
         return response($body, HttpStatus::OK->value, [
-            'Content-Type' => $format === 'json' ? 'application/json' : 'application/pdf',
+            'Content-Type' => $formats->contentType($format),
             'Content-Disposition' => "attachment; filename=\"{$document->number}.{$format}\"",
             'X-Content-Hash' => $document->content_hash,
         ]);

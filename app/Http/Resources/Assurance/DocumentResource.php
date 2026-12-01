@@ -4,6 +4,7 @@ namespace App\Http\Resources\Assurance;
 
 use App\Core\Assurance\Models\Document;
 use App\Http\Resources\ApiResource;
+use App\Profiles\ProfileCatalog;
 use Illuminate\Http\Request;
 
 /**
@@ -23,7 +24,6 @@ class DocumentResource extends ApiResource
         return [
             'id' => $this->id,
             'number' => $this->number,
-            /** @var 'movement_certificate' */
             'type' => $this->type,
             'type_label' => (string) $content['type_label'],
             'batch_code' => (string) $content['batch_code'],
@@ -37,10 +37,14 @@ class DocumentResource extends ApiResource
             'fields' => $content['fields'],
             /** @var array<int, string> */
             'lineage' => $content['lineage'],
-            'downloads' => [
-                'pdf' => "/documents/{$this->id}/download?format=pdf",
-                'json' => "/documents/{$this->id}/download?format=json",
-            ],
+            /**
+             * Download path per format: pdf, json and the package formats of the issuing profile.
+             *
+             * @var array<string, string>
+             */
+            'downloads' => collect(app(ProfileCatalog::class)->documentFormats($content['profile_version'])->all())
+                ->mapWithKeys(fn (string $type, string $format) => [$format => "/documents/{$this->id}/download?format={$format}"])
+                ->all(),
         ];
     }
 }
