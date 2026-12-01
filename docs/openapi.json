@@ -2768,6 +2768,82 @@
                 }
             }
         },
+        "/label-codes/reserve": {
+            "post": {
+                "operationId": "label-codes.reserve",
+                "summary": "Reserve a block of crate label codes for printing. Record the print run afterwards with a\n`labels.printed` event",
+                "tags": [
+                    "LabelCode"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "count": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 1000
+                                    },
+                                    "printer": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 80
+                                    }
+                                },
+                                "required": [
+                                    "count"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 201
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/LabelRangeResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/members": {
             "get": {
                 "operationId": "members.index",
@@ -4776,6 +4852,154 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/sync/bootstrap": {
+            "get": {
+                "operationId": "sync.bootstrap",
+                "summary": "Reference data, open batches, tasks and code blocks for a field device. Pass the last\n`cursor` as `since` to get only origins and batches that changed after it. Code blocks\nbelong to the `X-Device-Id` header's device, or else to the sign-in token",
+                "tags": [
+                    "Sync"
+                ],
+                "parameters": [
+                    {
+                        "name": "since",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date-time"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/FieldBootstrapResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/events/sync": {
+            "post": {
+                "operationId": "events.sync",
+                "summary": "Record queued events from a device, in order. Each event is stored or refused on its own,\nso one bad entry does not hold back the rest",
+                "tags": [
+                    "Sync"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "device_id": {
+                                        "type": "string",
+                                        "maxLength": 128
+                                    },
+                                    "events": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string",
+                                                    "format": "uuid"
+                                                }
+                                            },
+                                            "required": [
+                                                "id"
+                                            ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 100
+                                    }
+                                },
+                                "required": [
+                                    "device_id",
+                                    "events"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/SyncResultResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
@@ -7056,6 +7280,401 @@
                 ],
                 "title": "FieldActorResource"
             },
+            "FieldBootstrapResource": {
+                "type": "object",
+                "properties": {
+                    "actor": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/FieldActorResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "commodity": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "key": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "unit": {
+                                "type": "string"
+                            },
+                            "pieces_per_unit": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "piece_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "grades": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "required": [
+                            "key",
+                            "name",
+                            "unit",
+                            "pieces_per_unit",
+                            "piece_name",
+                            "grades"
+                        ]
+                    },
+                    "dictionary": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "key": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": "string"
+                                },
+                                "group": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "key",
+                                "label",
+                                "group"
+                            ]
+                        }
+                    },
+                    "origins": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "code": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "actor_name": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                        "point",
+                                        "polygon",
+                                        "facility"
+                                    ]
+                                },
+                                "geometry": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "latitude": {
+                                                "type": "number"
+                                            },
+                                            "longitude": {
+                                                "type": "number"
+                                            },
+                                            "accuracy": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "latitude",
+                                            "longitude",
+                                            "accuracy"
+                                        ]
+                                    }
+                                },
+                                "accuracy_m": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "area_ha": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "facts": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "code",
+                                "name",
+                                "actor_name",
+                                "kind",
+                                "geometry",
+                                "accuracy_m",
+                                "area_ha",
+                                "facts"
+                            ]
+                        }
+                    },
+                    "batches": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "code": {
+                                    "type": "string"
+                                },
+                                "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                        "harvest",
+                                        "lot",
+                                        "graded",
+                                        "crate"
+                                    ]
+                                },
+                                "commodity": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "quantity": {
+                                    "type": "number"
+                                },
+                                "unit": {
+                                    "type": "string"
+                                },
+                                "stage": {
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "open",
+                                        "consumed",
+                                        "dispatched"
+                                    ]
+                                },
+                                "origin_id": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "custody": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "grade": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "parents": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "meta": {
+                                    "type": "object"
+                                },
+                                "created_at": {
+                                    "type": "string"
+                                },
+                                "updated_at": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "code",
+                                "kind",
+                                "commodity",
+                                "quantity",
+                                "unit",
+                                "stage",
+                                "status",
+                                "origin_id",
+                                "custody",
+                                "grade",
+                                "parents",
+                                "meta",
+                                "created_at",
+                                "updated_at"
+                            ]
+                        }
+                    },
+                    "tasks": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                        "receive",
+                                        "grade",
+                                        "pack"
+                                    ]
+                                },
+                                "title": {
+                                    "type": "string"
+                                },
+                                "subtitle": {
+                                    "type": "string"
+                                },
+                                "batch_code": {
+                                    "type": "string"
+                                },
+                                "due_label": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "position": {
+                                    "type": "integer"
+                                },
+                                "done": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "kind",
+                                "title",
+                                "subtitle",
+                                "batch_code",
+                                "due_label",
+                                "position",
+                                "done"
+                            ]
+                        }
+                    },
+                    "buyers": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "kind": {
+                                    "type": "string"
+                                },
+                                "verified": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "kind",
+                                "verified"
+                            ]
+                        }
+                    },
+                    "vehicles": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "plate": {
+                                    "type": "string"
+                                },
+                                "driver": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "plate",
+                                "driver"
+                            ]
+                        }
+                    },
+                    "label_ranges": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "prefix": {
+                                    "type": "string"
+                                },
+                                "from": {
+                                    "type": "integer"
+                                },
+                                "to": {
+                                    "type": "integer"
+                                },
+                                "width": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "prefix",
+                                "from",
+                                "to",
+                                "width"
+                            ]
+                        }
+                    },
+                    "cursor": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "actor",
+                    "commodity",
+                    "dictionary",
+                    "origins",
+                    "batches",
+                    "tasks",
+                    "buyers",
+                    "vehicles",
+                    "label_ranges",
+                    "cursor"
+                ],
+                "title": "FieldBootstrapResource"
+            },
             "GenealogyResource": {
                 "type": "object",
                 "properties": {
@@ -7260,6 +7879,38 @@
                     500
                 ],
                 "title": "HttpStatus"
+            },
+            "LabelRangeResource": {
+                "type": "object",
+                "properties": {
+                    "prefix": {
+                        "type": "string"
+                    },
+                    "from": {
+                        "type": "integer"
+                    },
+                    "to": {
+                        "type": "integer"
+                    },
+                    "width": {
+                        "type": "integer"
+                    },
+                    "first_code": {
+                        "type": "string"
+                    },
+                    "last_code": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "prefix",
+                    "from",
+                    "to",
+                    "width",
+                    "first_code",
+                    "last_code"
+                ],
+                "title": "LabelRangeResource"
             },
             "LoginRequest": {
                 "type": "object",
@@ -8188,6 +8839,18 @@
                     "kind"
                 ],
                 "title": "StoreSiteRequest"
+            },
+            "SyncResultResource": {
+                "type": "object",
+                "properties": {
+                    "results": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "results"
+                ],
+                "title": "SyncResultResource"
             },
             "TenantResource": {
                 "type": "object",
