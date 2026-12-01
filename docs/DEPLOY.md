@@ -128,6 +128,7 @@ php artisan down --retry=30
 git fetch origin && git checkout <release-tag-or-main>
 composer install --no-dev --optimize-autoloader --no-interaction
 php artisan migrate --force
+php artisan app:sync-roles
 php artisan profiles:publish
 php artisan config:cache && php artisan route:cache && php artisan event:cache
 php artisan queue:restart
