@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support\OpenApi;
+namespace App\Http\OpenApi;
 
 use App\Http\Resources\ApiCollection;
 use App\Http\Resources\ApiResource;

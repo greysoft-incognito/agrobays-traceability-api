@@ -1,7 +1,7 @@
 <?php
 
-use App\Support\OpenApi\PaginationInformationTypeInfer;
-use App\Support\OpenApi\RespondStatusTypeInfer;
+use App\Http\OpenApi\PaginationInformationTypeInfer;
+use App\Http\OpenApi\RespondStatusTypeInfer;
 use Dedoc\Scramble\OpenApiVersion;
 use Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy;
 
