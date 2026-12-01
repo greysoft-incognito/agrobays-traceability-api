@@ -4,11 +4,12 @@ namespace App\Profiles;
 
 use App\Profiles\DomesticMovement\DomesticMovementV1;
 use App\Profiles\EuDeforestation\EuDeforestationV1;
+use App\Profiles\UsFoodSafety\UsFoodSafetyV1;
 use App\Trace\Assurance\Contracts\ProfileDefinition;
 use App\Trace\Assurance\DocumentFormats;
 
 /**
- * Every destination profile the platform knows: the built versions and the ones still planned.
+ * Every destination profile the platform has built.
  */
 class ProfileCatalog
 {
@@ -19,7 +20,7 @@ class ProfileCatalog
      */
     public function definitions(): array
     {
-        return [new DomesticMovementV1, new EuDeforestationV1];
+        return [new DomesticMovementV1, new EuDeforestationV1, new UsFoodSafetyV1];
     }
 
     /**
@@ -27,16 +28,12 @@ class ProfileCatalog
      */
     public function entries(): array
     {
-        $built = collect($this->definitions())
+        return collect($this->definitions())
             ->groupBy(fn (ProfileDefinition $definition) => $definition->slug())
             ->map(fn ($versions) => $versions->last())
             ->map(fn (ProfileDefinition $latest) => new CatalogEntry($latest->slug(), $latest->name(), $latest->description(), $latest))
-            ->values();
-
-        return [
-            ...$built,
-            new CatalogEntry('us-food-safety', 'US Food-safety-focused', __('Lot codes and key data captured at each tracking event.'), plannedFor: __('Phase 3')),
-        ];
+            ->values()
+            ->all();
     }
 
     public function definition(string $slug, string $version): ?ProfileDefinition
