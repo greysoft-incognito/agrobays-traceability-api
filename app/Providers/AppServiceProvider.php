@@ -7,6 +7,7 @@ use App\Core\Tenancy\TenantContext;
 use App\Helpers\Provider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
@@ -31,6 +32,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Provider::buildResponseMacros();
+
+        // Queue workers reuse one database session, so every job starts and ends with no tenant.
+        Queue::before(fn () => $this->app->make(TenantContext::class)->clear());
+        Queue::after(fn () => $this->app->make(TenantContext::class)->clear());
+        Queue::failing(fn () => $this->app->make(TenantContext::class)->clear());
 
         foreach (['actor', 'origin', 'site', 'event'] as $parameter) {
             Route::pattern($parameter, '[0-9a-fA-F-]{36}');

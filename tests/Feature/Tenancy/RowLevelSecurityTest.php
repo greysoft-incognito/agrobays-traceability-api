@@ -4,6 +4,7 @@ namespace Tests\Feature\Tenancy;
 
 use App\Core\Capture\Models\Event;
 use App\Core\Tenancy\Models\Tenant;
+use App\Core\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\InteractsWithTenants;
@@ -39,6 +40,19 @@ class RowLevelSecurityTest extends TestCase
 
         $this->assertSame(0, Event::count());
         $this->assertSame(0, DB::table('events')->count());
+    }
+
+    public function test_a_queued_job_does_not_inherit_the_previous_jobs_tenant(): void
+    {
+        $eggs = Tenant::factory()->create();
+        $this->recordEvent($eggs);
+
+        dispatch(fn () => app(TenantContext::class)->set($eggs));
+        dispatch(fn () => cache()->put('events-seen', Event::count()));
+
+        $this->assertSame(0, cache()->get('events-seen'));
+        $this->assertFalse($this->tenantContext()->hasTenant());
+        $this->assertSame('', DB::selectOne("select current_setting('app.tenant_id', true) as tenant")->tenant);
     }
 
     public function test_writing_a_row_for_another_tenant_is_rejected(): void

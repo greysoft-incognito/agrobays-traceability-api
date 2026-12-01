@@ -64,7 +64,10 @@ as a new version beside the old one.
 Each client is a tenant. Every tenant-owned table carries `tenant_id` and a Postgres
 row-level security policy keyed on the `app.tenant_id` session setting, which
 `App\Core\Tenancy\TenantContext` sets per request (`tenant` middleware, `X-Tenant` header
-or the user's current tenant). Access levels (`producer`, `client_admin`, `buyer_auditor`,
+or the user's current tenant). Queue jobs start and end with no tenant, so a
+job that needs one sets it with `TenantContext::runAs()`. The setting lives on the database
+session, so a connection pooler in front of Postgres must use session pooling, not transaction
+pooling. Access levels (`producer`, `client_admin`, `buyer_auditor`,
 `operator`) are spatie roles scoped to the tenant in teams mode. Platform admin roles live
 in the Agrobays workspace (`Tenant::platform()`).
 
