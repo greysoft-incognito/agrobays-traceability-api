@@ -1,47 +1,12 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# Agrobays Traceability API
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+Read README.md first: setup, contracts, tenancy and module layout.
 
-## Prerequisites
-
-Verify that PHP and Composer are available:
-
-```sh
-php -v
-composer -V
-```
-
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
-
-macOS:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
-
-Windows PowerShell:
-
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
-
-Linux:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
-
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+- Core code (`App\Core`) never imports `App\Profiles`; profiles read the core only through `App\Trace`. Deptrac enforces it.
+- Every tenant-owned table gets `tenant_id` plus `TenantIsolation::enable()` in its migration, and its model uses `BelongsToTenant`. Filtering is done by row-level security, not by query scopes.
+- The `events` table is append-only. Corrections are new events with `supersedes`.
+- Controllers return a laravel-resource-modifier resource or collection through `Provider::response()->success(...)`, except file downloads, streams and health checks.
+- Destination-specific fields become data dictionary keys, never core columns.
+- Paginate or batch every potentially unbounded query.
+- Event payload changes go in a new schema version file under `schemas/events`, never an edit to a published one.
+- Run `php artisan scramble:export` after changing routes or resources and commit `docs/openapi.json`.
