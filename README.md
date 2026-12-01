@@ -86,6 +86,17 @@ Trace shares (`App\Trace\Genealogy\GenealogyQuery`): backward, a parent accounts
 link quantity over everything that went into the child; forward, a child receives its link
 quantity over the parent's quantity. Shares multiply along a path and add across paths.
 
+## Access and privacy
+
+`App\Core\Access\Enums\Disclosure` decides what a viewer sees: client admins and operators
+see names and identities, other members see pseudonyms, and the public crate page
+(`GET /api/v1/public/crates/{code}`, no sign-in) shows a farm's name only when its actor has
+`discloses_name_publicly`. The public page serves workspaces whose settings have
+`public_lookup: true`; `public_codes` maps crate codes to their workspace.
+
+Identity, genealogy, trace and public reads and member changes are written to the
+append-only `access_logs` table (`GET /api/v1/access-logs`).
+
 ## Module layout
 
 | Namespace | Holds | May depend on |

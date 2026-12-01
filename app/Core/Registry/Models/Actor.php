@@ -28,6 +28,7 @@ use Illuminate\Support\Collection;
  * @property string $pseudonym
  * @property VerificationStatus $verification_status
  * @property CarbonImmutable|null $verified_at
+ * @property bool $discloses_name_publicly
  */
 #[UseFactory(ActorFactory::class)]
 class Actor extends Model
@@ -46,6 +47,7 @@ class Actor extends Model
         'roles',
         'pseudonym',
         'verification_status',
+        'discloses_name_publicly',
     ];
 
     protected $attributes = [
@@ -60,6 +62,7 @@ class Actor extends Model
             'roles' => 'collection',
             'verification_status' => VerificationStatus::class,
             'verified_at' => 'immutable_datetime',
+            'discloses_name_publicly' => 'boolean',
         ];
     }
 

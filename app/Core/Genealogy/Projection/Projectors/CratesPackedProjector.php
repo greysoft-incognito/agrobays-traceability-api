@@ -2,6 +2,7 @@
 
 namespace App\Core\Genealogy\Projection\Projectors;
 
+use App\Core\Access\Models\PublicCode;
 use App\Core\Genealogy\Enums\BatchKind;
 use App\Core\Genealogy\Enums\EventFlag;
 use App\Core\Genealogy\Enums\LinkKind;
@@ -54,6 +55,7 @@ class CratesPackedProjector extends Projector
                 'unit' => $crate['quantity']['unit'],
             ]);
 
+            PublicCode::firstOrCreate(['code' => $batch->code, 'tenant_id' => $batch->tenant_id], ['batch_id' => $batch->id]);
             $this->link($context, $this->input, $batch, LinkKind::SPLIT, $this->quantityOf($crate['quantity']), $crate['quantity']['unit']);
             $crates[] = $batch;
         }

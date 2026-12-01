@@ -19,6 +19,7 @@ class UpdateActorRequest extends FormRequest
             'roles.*' => ['string', Rule::enum(ActorType::class)],
             'verification_status' => ['sometimes', Rule::enum(VerificationStatus::class)],
             'site_id' => ['sometimes', 'nullable', 'uuid', Rule::exists('sites', 'id')],
+            'discloses_name_publicly' => ['sometimes', 'boolean'],
         ];
     }
 }

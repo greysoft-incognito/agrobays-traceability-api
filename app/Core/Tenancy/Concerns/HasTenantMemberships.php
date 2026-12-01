@@ -39,6 +39,17 @@ trait HasTenantMemberships
         return $this;
     }
 
+    public function leaveTenant(Tenant $tenant): static
+    {
+        $this->withinTenantRoles($tenant, fn () => $this->syncRoles([]));
+
+        if ($this->current_tenant_id === $tenant->id) {
+            $this->forceFill(['current_tenant_id' => null])->save();
+        }
+
+        return $this;
+    }
+
     public function isMemberOf(Tenant $tenant): bool
     {
         return $this->tenants()->whereKey($tenant->id)->exists();

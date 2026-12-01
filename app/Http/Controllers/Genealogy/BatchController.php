@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Genealogy;
 
+use App\Core\Access\AccessAudit;
+use App\Core\Access\Enums\AccessAction;
+use App\Core\Access\Enums\Disclosure;
 use App\Core\Capture\Models\Event;
 use App\Core\Genealogy\Enums\BatchKind;
 use App\Core\Genealogy\Models\Batch;
@@ -82,14 +85,19 @@ class BatchController extends Controller
      * The backward genealogy in stage columns, for display. `view=buyer` shows pseudonyms;
      * members who can't see identities always get that view.
      */
-    public function genealogy(Request $request, Batch $batch, GenealogyGraph $graph)
+    public function genealogy(Request $request, Batch $batch, GenealogyGraph $graph, AccessAudit $audit)
     {
         $request->validate(['view' => ['nullable', Rule::in(['full', 'buyer'])]]);
 
-        $identities = $request->input('view') !== 'buyer'
-            && $request->user()->seesIdentitiesIn(app(TenantContext::class)->tenant());
+        $disclosure = Disclosure::for($request->user(), app(TenantContext::class)->tenant(), $request->input('view') === 'buyer');
 
-        return Provider::response()->success(new GenealogyResource($graph->build($batch, $identities)), HttpStatus::OK, [
+        if ($request->input('view') === 'full' && ! $disclosure->showsIdentities()) {
+            $audit->denied(AccessAction::IDENTITY_READ, $batch->code);
+        }
+
+        $audit->allowed(AccessAction::GENEALOGY_READ, $batch->code, ['view' => $disclosure->value]);
+
+        return Provider::response()->success(new GenealogyResource($graph->build($batch, $disclosure)), HttpStatus::OK, [
             'message' => HttpStatus::message(HttpStatus::OK),
         ]);
     }
@@ -98,9 +106,11 @@ class BatchController extends Controller
      * Every batch upstream (`direction=backward`, the default) or downstream (`forward`) of this
      * one, with the share of this batch each accounts for or received.
      */
-    public function trace(Request $request, Batch $batch, GenealogyQuery $query)
+    public function trace(Request $request, Batch $batch, GenealogyQuery $query, AccessAudit $audit)
     {
         $request->validate(['direction' => ['nullable', Rule::enum(TraceDirection::class)]]);
+
+        $audit->allowed(AccessAction::TRACE_READ, $batch->code, ['direction' => $request->input('direction', TraceDirection::BACKWARD->value)]);
 
         $steps = $query->paginate(
             $batch,
