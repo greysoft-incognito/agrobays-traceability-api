@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->prefix('auth')->group(function () {
     Route::post('register', [RegisteredUserController::class, 'store'])
+        ->middleware(['throttle:auth-attempts'])
         ->name('register');
 
     Route::get('register/preflight/{token}', [RegisteredUserController::class, 'preflight'])
@@ -31,9 +32,11 @@ Route::middleware('guest')->prefix('auth')->group(function () {
         ->name('password.email');
 
     Route::post('reset-password/check-code', [NewPasswordController::class, 'check'])
+        ->middleware(['throttle:auth-attempts'])
         ->name('password.code.check');
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
+        ->middleware(['throttle:auth-attempts'])
         ->name('password.update');
 });
 

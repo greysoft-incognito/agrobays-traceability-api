@@ -5,6 +5,7 @@ namespace App\Services\Auth;
 use App\Core\Registry\Models\Actor;
 use App\Core\Tenancy\TenantContext;
 use App\Models\User;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\NewAccessToken;
 
@@ -17,6 +18,16 @@ class PhoneLogin
 
     public const TOKEN_TTL_DAYS = 30;
 
+    /**
+     * Wrong codes a phone may enter before its code is withdrawn.
+     */
+    public const MAX_FAILED_ATTEMPTS = 5;
+
+    /**
+     * Codes a phone may be sent per hour.
+     */
+    public const MAX_CODES_PER_HOUR = 5;
+
     public function __construct(protected TenantContext $context) {}
 
     /**
@@ -24,7 +35,16 @@ class PhoneLogin
      */
     public function requestCode(string $phone): void
     {
-        $this->findUser($phone)?->sendPhoneVerificationNotification();
+        $user = $this->findUser($phone);
+
+        if (! $user || RateLimiter::tooManyAttempts($this->key('send', $phone), self::MAX_CODES_PER_HOUR)) {
+            return;
+        }
+
+        RateLimiter::hit($this->key('send', $phone), 3600);
+        RateLimiter::clear($this->key('verify', $phone));
+
+        $user->sendPhoneVerificationNotification();
     }
 
     /**
@@ -40,8 +60,12 @@ class PhoneLogin
             && $user->last_attempt?->gt(now()->subMinutes(self::CODE_TTL_MINUTES));
 
         if (! $valid) {
+            $this->recordFailure($phone, $user);
+
             throw ValidationException::withMessages(['code' => __('The code is invalid or has expired.')]);
         }
+
+        RateLimiter::clear($this->key('verify', $phone));
 
         $user->markPhoneAsVerified();
 
@@ -53,6 +77,24 @@ class PhoneLogin
             : null;
 
         return ['token' => $token, 'user' => $user, 'actor' => $actor];
+    }
+
+    /**
+     * Counts a wrong code and withdraws the phone's code once too many were tried, so a code
+     * can't be guessed by spreading attempts over many addresses.
+     */
+    protected function recordFailure(string $phone, ?User $user): void
+    {
+        RateLimiter::hit($this->key('verify', $phone), self::CODE_TTL_MINUTES * 60);
+
+        if ($user?->phone_verify_code && RateLimiter::tooManyAttempts($this->key('verify', $phone), self::MAX_FAILED_ATTEMPTS)) {
+            $user->forceFill(['phone_verify_code' => null])->save();
+        }
+    }
+
+    protected function key(string $action, string $phone): string
+    {
+        return "phone-login:{$action}:".sha1($phone);
     }
 
     protected function findUser(string $phone): ?User
