@@ -74,11 +74,13 @@ class Tenant extends Model
     }
 
     /**
-     * Whether this workspace checks batches against the profile with this slug.
+     * Whether this workspace checks batches against the profile with this slug: its active
+     * profile or one of its `enabled_profiles`.
      */
     public function enablesProfile(string $slug): bool
     {
-        return $this->settings->get('active_profile') === $slug;
+        return $this->settings->get('active_profile') === $slug
+            || in_array($slug, $this->settings->get('enabled_profiles', []), true);
     }
 
     public function isActive(): bool
