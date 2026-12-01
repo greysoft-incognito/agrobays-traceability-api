@@ -1,0 +1,52 @@
+# Module boundaries. The core never reaches into destination profiles, and profiles
+# read the core only through the read-only Trace API.
+deptrac:
+  paths:
+    - ./app
+  layers:
+    - name: Core
+      collectors:
+        - type: classLike
+          value: '^App\\Core\\.*'
+    - name: Trace
+      collectors:
+        - type: classLike
+          value: '^App\\Trace\\.*'
+    - name: Profiles
+      collectors:
+        - type: classLike
+          value: '^App\\Profiles\\.*'
+    - name: Http
+      collectors:
+        - type: classLike
+          value: '^App\\Http\\.*'
+    - name: Platform
+      collectors:
+        - type: classLike
+          value: '^App\\(Models|Helpers|Enums|Services|Traits|Notifications|Events|Listeners|Constants)\\.*'
+    - name: Support
+      collectors:
+        - type: classLike
+          value: '^App\\Support\\.*'
+  ruleset:
+    Core:
+      - Platform
+      - Support
+    Trace:
+      - Core
+      - Support
+    Profiles:
+      - Trace
+      - Support
+    Platform:
+      - Core
+      - Support
+    Support:
+      - Platform
+      - Core
+    Http:
+      - Core
+      - Trace
+      - Profiles
+      - Platform
+      - Support
