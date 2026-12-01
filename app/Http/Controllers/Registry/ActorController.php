@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Registry;
 
+use App\Core\Access\AccessAudit;
+use App\Core\Access\Enums\AccessAction;
 use App\Core\Registry\ActorRegistry;
 use App\Core\Registry\Models\Actor;
+use App\Core\Tenancy\TenantContext;
 use App\Enums\HttpStatus;
 use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
@@ -62,8 +65,12 @@ class ActorController extends Controller
         ]);
     }
 
-    public function show(Actor $actor)
+    public function show(Request $request, Actor $actor, AccessAudit $audit)
     {
+        if ($request->user()->seesIdentitiesIn(app(TenantContext::class)->tenant())) {
+            $audit->allowed(AccessAction::IDENTITY_READ, $actor->code);
+        }
+
         return Provider::response()->success(new ActorResource($actor->load(['identity', 'site'])), HttpStatus::OK, [
             'message' => HttpStatus::message(HttpStatus::OK),
         ]);

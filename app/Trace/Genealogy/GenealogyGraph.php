@@ -2,6 +2,7 @@
 
 namespace App\Trace\Genealogy;
 
+use App\Core\Access\Enums\Disclosure;
 use App\Core\Capture\Models\Event;
 use App\Core\Genealogy\Enums\BatchKind;
 use App\Core\Genealogy\Models\Batch;
@@ -24,16 +25,13 @@ class GenealogyGraph
 
     protected const STAGES = ['harvest', 'aggregation', 'processing', 'distribution'];
 
-    protected bool $identities = true;
+    protected Disclosure $disclosure = Disclosure::FULL;
 
     public function __construct(protected GenealogyQuery $query) {}
 
-    /**
-     * @param  bool  $identities  Whether names of farms and people may be shown.
-     */
-    public function build(Batch $root, bool $identities): array
+    public function build(Batch $root, Disclosure $disclosure): array
     {
-        $this->identities = $identities;
+        $this->disclosure = $disclosure;
 
         $ancestors = $this->query->reach($root, TraceDirection::BACKWARD, self::MAX_ANCESTORS);
         $shares = $ancestors->mapWithKeys(fn (TraceStep $step) => [$step->batch->id => $step->share])->put($root->id, 1.0);
@@ -51,7 +49,7 @@ class GenealogyGraph
         return [
             'root' => $root->code,
             'root_label' => str($root->kind->value)->headline()->toString(),
-            'view' => $identities ? 'full' : 'buyer',
+            'view' => $disclosure->showsIdentities() ? 'full' : 'buyer',
             'traced_origins' => $harvests->pluck('origin_id')->filter()->unique()->count(),
             'stages' => $this->stages($batches, $links, $root, $shares, $siblings['hidden'], $origins),
             'links' => $links->map(fn (BatchLink $link) => [
@@ -61,7 +59,7 @@ class GenealogyGraph
                 'quantity' => $link->quantity,
             ])->values()->all(),
             'detail' => $this->detail($root, $main, $main ? $shares[$main->id] : null, $origins, $path),
-            'privacy_note' => $identities
+            'privacy_note' => $disclosure->showsIdentities()
                 ? __('Names are shown because you manage this workspace.')
                 : __('Farms and people are shown by pseudonym.'),
         ];
@@ -197,11 +195,11 @@ class GenealogyGraph
                 : '',
             'producer' => $actor
                 ? collect([
-                    $this->identities ? ($actor->identity?->legal_name ?? $actor->pseudonym) : $actor->pseudonym,
+                    $this->disclosure->showsIdentities() ? ($actor->identity?->legal_name ?? $actor->pseudonym) : $actor->pseudonym,
                     $actor->verification_status->value,
                 ])->implode(' · ')
                 : '',
-            'inspector' => $this->identities ? $this->inspector($path) : null,
+            'inspector' => $this->disclosure->showsIdentities() ? $this->inspector($path) : null,
             'share' => $share !== null && $main
                 ? __(':percent% traces to :code', ['percent' => round($share * 100, 1), 'code' => $main->code])
                 : '',
@@ -230,7 +228,7 @@ class GenealogyGraph
             return __('Unknown origin');
         }
 
-        return $this->identities ? $origin->name : ($origin->actor?->pseudonym ?? $origin->code);
+        return $this->disclosure->showsIdentities() ? $origin->name : ($origin->actor?->pseudonym ?? $origin->code);
     }
 
     protected function pieces(Batch $batch): ?string
