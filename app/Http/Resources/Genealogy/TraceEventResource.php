@@ -32,7 +32,7 @@ class TraceEventResource extends ApiResource
             'stage' => $this->stage,
             'summary' => app(ProjectorRegistry::class)->summary($this->resource),
             'status' => $this->status,
-            'batch_code' => $request->route('batch')?->code,
+            'batch_code' => $request->route('batch')?->code ?? $this->batch_code,
             'occurred_at' => $this->occurred_at,
             'recorded_at' => $this->recorded_at,
             'synced_at' => $synced ? $this->recorded_at : null,

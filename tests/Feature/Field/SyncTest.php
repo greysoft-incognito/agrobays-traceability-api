@@ -4,6 +4,7 @@ namespace Tests\Feature\Field;
 
 use App\Core\Capture\DeviceCodeAllocator;
 use App\Core\Capture\Models\DeviceCodeRange;
+use App\Core\Capture\Models\FieldDevice;
 use App\Core\Registry\Models\Actor;
 use App\Core\Registry\Models\Origin;
 use App\Core\Tenancy\Enums\AccessLevel;
@@ -141,6 +142,30 @@ class SyncTest extends TestCase
         $this->postJson('/api/v1/label-codes/reserve', ['count' => 10])
             ->assertCreated()
             ->assertJsonPath('data.from', $first->json('data.to') + 1);
+    }
+
+    public function test_a_device_reports_the_events_it_still_holds(): void
+    {
+        $harvest = $this->envelope('harvest.collected', [
+            'batch_code' => 'H-0001',
+            'origin_code' => 'ORG-0001',
+            'commodity' => 'eggs',
+            'quantity' => $this->crates(1),
+            'collected_on' => now()->toDateString(),
+        ]);
+
+        $this->postJson('/api/v1/events/sync', ['device_id' => 'phone-1', 'queued' => 4, 'events' => [$harvest]])->assertOk();
+        $this->getJson('/api/v1/sync/bootstrap', ['X-Device-Id' => 'phone-1'])->assertOk();
+
+        $device = $this->tenantContext()->runAs($this->tenant, fn () => FieldDevice::where('device_id', 'phone-1')->sole());
+
+        $this->assertSame(4, $device->queued);
+        $this->assertSame($this->operator->id, $device->user_id);
+        $this->assertTrue($device->last_seen_at->isToday());
+
+        $this->postJson('/api/v1/events/sync', ['device_id' => 'phone-1', 'queued' => 0, 'events' => [$harvest]])->assertOk();
+
+        $this->assertSame(0, $this->tenantContext()->runAs($this->tenant, fn () => $device->fresh()->queued));
     }
 
     public function test_buyers_cannot_sync(): void

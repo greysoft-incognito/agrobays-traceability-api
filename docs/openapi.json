@@ -2093,6 +2093,67 @@
                 }
             }
         },
+        "/dashboard": {
+            "get": {
+                "operationId": "dashboard",
+                "summary": "The command center for a week (Monday to Saturday): collection, packing, crates ready\nfor a certificate under the active profile, events waiting on phones, cycle progress,\nwhat needs attention and the latest activity. `week` is any day in it, default today",
+                "tags": [
+                    "Dashboard"
+                ],
+                "parameters": [
+                    {
+                        "name": "week",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date-time"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`DashboardResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/DashboardResource"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/data-dictionary": {
             "get": {
                 "operationId": "data-dictionary.index",
@@ -5317,7 +5378,7 @@
         "/events/sync": {
             "post": {
                 "operationId": "events.sync",
-                "summary": "Record queued events from a device, in order. Each event is stored or refused on its own,\nso one bad entry does not hold back the rest",
+                "summary": "Record queued events from a device, in order. Each event is stored or refused on its own,\nso one bad entry does not hold back the rest. `queued` is how many events the device still\nholds after this push; it feeds the command center's waiting-to-sync count",
                 "tags": [
                     "Sync"
                 ],
@@ -5331,6 +5392,14 @@
                                     "device_id": {
                                         "type": "string",
                                         "maxLength": 128
+                                    },
+                                    "queued": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 1000000
                                     },
                                     "events": {
                                         "type": "array",
@@ -7099,6 +7168,223 @@
                     "mass_balance"
                 ],
                 "title": "CustodyModel"
+            },
+            "DashboardResource": {
+                "type": "object",
+                "properties": {
+                    "week": {
+                        "type": "object",
+                        "properties": {
+                            "start": {
+                                "type": "string"
+                            },
+                            "end": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "start",
+                            "end"
+                        ]
+                    },
+                    "stats": {
+                        "type": "object",
+                        "properties": {
+                            "collected": {
+                                "type": "object",
+                                "properties": {
+                                    "crates": {
+                                        "type": "integer"
+                                    },
+                                    "farms": {
+                                        "type": "integer"
+                                    },
+                                    "daily": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "crates",
+                                    "farms",
+                                    "daily"
+                                ]
+                            },
+                            "packed": {
+                                "type": "object",
+                                "properties": {
+                                    "crates": {
+                                        "type": "integer"
+                                    },
+                                    "rejected": {
+                                        "type": "integer"
+                                    },
+                                    "flagged": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "crates",
+                                    "rejected",
+                                    "flagged"
+                                ]
+                            },
+                            "ready": {
+                                "type": "object",
+                                "properties": {
+                                    "crates": {
+                                        "type": "integer"
+                                    },
+                                    "of": {
+                                        "type": "integer"
+                                    },
+                                    "with_gaps": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "crates",
+                                    "of",
+                                    "with_gaps"
+                                ]
+                            },
+                            "unsynced": {
+                                "type": "object",
+                                "properties": {
+                                    "events": {
+                                        "type": "integer"
+                                    },
+                                    "devices": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "events",
+                                    "devices"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "collected",
+                            "packed",
+                            "ready",
+                            "unsynced"
+                        ]
+                    },
+                    "cycle": {
+                        "type": "object",
+                        "properties": {
+                            "status_label": {
+                                "type": "string"
+                            },
+                            "steps": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "key": {
+                                            "type": "string"
+                                        },
+                                        "label": {
+                                            "type": "string"
+                                        },
+                                        "detail": {
+                                            "type": "string"
+                                        },
+                                        "state": {
+                                            "type": "string",
+                                            "enum": [
+                                                "done",
+                                                "current",
+                                                "upcoming"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "key",
+                                        "label",
+                                        "detail",
+                                        "state"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "status_label",
+                            "steps"
+                        ]
+                    },
+                    "attention": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                        "unverified_actor",
+                                        "quantity_breach",
+                                        "device_offline",
+                                        "precision_gap"
+                                    ]
+                                },
+                                "title": {
+                                    "type": "string"
+                                },
+                                "detail": {
+                                    "type": "string"
+                                },
+                                "link": {
+                                    "type": "object",
+                                    "properties": {
+                                        "screen": {
+                                            "type": "string",
+                                            "enum": [
+                                                "actor",
+                                                "validation",
+                                                "access",
+                                                "origin"
+                                            ]
+                                        },
+                                        "ref": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "screen",
+                                        "ref"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "kind",
+                                "title",
+                                "detail",
+                                "link"
+                            ]
+                        }
+                    },
+                    "activity": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TraceEventResource"
+                        }
+                    }
+                },
+                "required": [
+                    "week",
+                    "stats",
+                    "cycle",
+                    "attention",
+                    "activity"
+                ],
+                "title": "DashboardResource"
             },
             "DeviceTokenCollection": {
                 "type": "array",
@@ -9301,10 +9587,7 @@
                         "type": "string"
                     },
                     "batch_code": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": "string"
                     },
                     "occurred_at": {
                         "type": "string",
