@@ -56,6 +56,7 @@ Copy `.env.example` to `.env` on the server and set at least:
 | `APP_ENV` | `production` |
 | `APP_DEBUG` | `false` |
 | `APP_URL` | Public base URL, e.g. `https://api.example.com` |
+| `WEB_URL` | The web app's base URL, printed in verify links on certificates |
 | `APP_KEY` | Generate once with `php artisan key:generate --show` (see the warning below) |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | The `traceability` role and database |
 | `DB_SSLMODE` | `require` when the database is remote |
@@ -83,6 +84,7 @@ cp .env.example .env              # then edit as above
 php artisan key:generate          # first deploy only
 
 php artisan migrate --force
+php artisan profiles:publish
 php artisan db:seed --force       # first deploy only: platform workspace, admin, egg pilot tenant
 php artisan db:seed --class=ConfigurationSeeder --force
 
@@ -126,6 +128,7 @@ php artisan down --retry=30
 git fetch origin && git checkout <release-tag-or-main>
 composer install --no-dev --optimize-autoloader --no-interaction
 php artisan migrate --force
+php artisan profiles:publish
 php artisan config:cache && php artisan route:cache && php artisan event:cache
 php artisan queue:restart
 php artisan up

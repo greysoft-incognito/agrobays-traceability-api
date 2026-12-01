@@ -7,7 +7,7 @@ return [
     'tenant' => [
         'name' => 'Eggs@Agrobays',
         'slug' => 'eggs-agrobays',
-        'settings' => ['commodity' => 'eggs', 'active_profile' => 'domestic_movement', 'public_lookup' => true],
+        'settings' => ['commodity' => 'eggs', 'active_profile' => 'domestic-movement', 'public_lookup' => true],
     ],
 
     'commodity' => [

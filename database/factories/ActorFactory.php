@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Core\Registry\Enums\ActorType;
+use App\Core\Registry\Enums\VerificationStatus;
 use App\Core\Registry\Models\Actor;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -21,6 +22,11 @@ class ActorFactory extends Factory
             'roles' => [ActorType::PRODUCER->value],
             'pseudonym' => 'Producer '.fake()->unique()->bothify('?????'),
         ];
+    }
+
+    public function verified(): static
+    {
+        return $this->state(['verification_status' => VerificationStatus::VERIFIED]);
     }
 
     public function withIdentity(string $legalName = 'Amina Bello', ?string $phone = '+2348030000001'): static
