@@ -41,6 +41,12 @@ Route::middleware('auth:sanctum')->prefix('verify')->group(function () {
         ->name('verification.show');
 });
 
+Route::middleware(['auth:sanctum', 'tenant'])->get('auth/me', [AuthenticatedSessionController::class, 'me'])
+    ->name('auth.me');
+
+Route::middleware('auth:sanctum')->post('auth/logout', [AuthenticatedSessionController::class, 'destroy'])
+    ->name('auth.logout');
+
 Route::middleware('auth:sanctum')->prefix('account')->group(function () {
     Route::get('devices', [AuthenticatedSessionController::class, 'getTokens'])
         ->name('authenticated.devices');

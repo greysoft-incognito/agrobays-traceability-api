@@ -1,0 +1,15 @@
+{
+  "reason": "Wrong crate count entered",
+  "corrected_type": "harvest.collected",
+  "corrected_payload": {
+    "batch_code": "H-20261201-0001",
+    "origin_code": "ORG-0001",
+    "commodity": "eggs",
+    "quantity": {
+      "quantity": 38,
+      "unit": "crate"
+    },
+    "collected_on": "2026-12-01",
+    "facts": []
+  }
+}

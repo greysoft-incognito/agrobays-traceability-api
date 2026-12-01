@@ -1,0 +1,25 @@
+{
+  "input": {
+    "batch_code": "G-0001-A",
+    "quantity": {
+      "quantity": 2,
+      "unit": "crate"
+    }
+  },
+  "crates": [
+    {
+      "code": "AB-0001",
+      "quantity": {
+        "quantity": 1,
+        "unit": "crate"
+      }
+    },
+    {
+      "code": "AB-0002",
+      "quantity": {
+        "quantity": 1,
+        "unit": "crate"
+      }
+    }
+  ]
+}

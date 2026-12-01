@@ -1,0 +1,73 @@
+<?php
+
+namespace Tests\Feature\Tenancy;
+
+use App\Core\Capture\Models\Event;
+use App\Core\Tenancy\Models\Tenant;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+use Tests\Concerns\InteractsWithTenants;
+use Tests\TestCase;
+
+class RowLevelSecurityTest extends TestCase
+{
+    use InteractsWithTenants;
+
+    public function test_the_application_role_cannot_bypass_row_level_security(): void
+    {
+        $role = DB::selectOne('select rolsuper, rolbypassrls from pg_roles where rolname = current_user');
+
+        $this->assertFalse($role->rolsuper, 'Tests must run as a non-superuser role or RLS is bypassed.');
+        $this->assertFalse($role->rolbypassrls);
+    }
+
+    public function test_a_tenant_only_sees_its_own_events(): void
+    {
+        [$eggs, $cocoa] = Tenant::factory()->count(2)->create();
+
+        $this->recordEvent($eggs);
+        $this->recordEvent($eggs);
+        $this->recordEvent($cocoa);
+
+        $this->assertSame(2, $this->tenantContext()->runAs($eggs, fn () => Event::count()));
+        $this->assertSame(1, $this->tenantContext()->runAs($cocoa, fn () => Event::count()));
+    }
+
+    public function test_no_rows_are_visible_without_a_tenant(): void
+    {
+        $this->recordEvent(Tenant::factory()->create());
+
+        $this->assertSame(0, Event::count());
+        $this->assertSame(0, DB::table('events')->count());
+    }
+
+    public function test_writing_a_row_for_another_tenant_is_rejected(): void
+    {
+        [$eggs, $cocoa] = Tenant::factory()->count(2)->create();
+
+        $this->expectException(QueryException::class);
+        $this->expectExceptionMessage('row-level security');
+
+        $this->tenantContext()->runAs($eggs, fn () => DB::transaction(fn () => DB::table('events')->insert([
+            'id' => (string) str()->uuid7(),
+            'tenant_id' => $cocoa->id,
+            'type' => 'storage.recorded',
+            'stage' => 'storage',
+            'schema_version' => 1,
+            'occurred_at' => now(),
+            'payload' => '{}',
+            'payload_hash' => str_repeat('0', 64),
+        ])));
+    }
+
+    public function test_the_context_is_restored_after_running_as_a_tenant(): void
+    {
+        [$eggs, $cocoa] = Tenant::factory()->count(2)->create();
+
+        $this->tenantContext()->set($eggs);
+        $this->tenantContext()->runAs($cocoa, fn () => null);
+
+        $this->assertSame($eggs->id, $this->tenantContext()->id());
+        $this->assertSame($eggs->id, DB::selectOne("select current_setting('app.tenant_id') as id")->id);
+    }
+}

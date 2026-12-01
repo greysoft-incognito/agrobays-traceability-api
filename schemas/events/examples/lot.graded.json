@@ -1,0 +1,44 @@
+{
+  "input": {
+    "batch_code": "AG-0001",
+    "quantity": {
+      "quantity": 65,
+      "unit": "crate"
+    }
+  },
+  "outputs": [
+    {
+      "batch_code": "G-0001-A",
+      "grade": "A",
+      "quantity": {
+        "quantity": 60,
+        "unit": "crate"
+      }
+    },
+    {
+      "batch_code": "G-0001-R",
+      "grade": "reject",
+      "quantity": {
+        "quantity": 4,
+        "unit": "crate"
+      }
+    }
+  ],
+  "loss": {
+    "quantity": {
+      "quantity": 1,
+      "unit": "crate"
+    },
+    "reason": "breakage"
+  },
+  "facts": [
+    {
+      "key": "hygiene.shell_clean",
+      "value": true
+    },
+    {
+      "key": "hygiene.cracks_checked",
+      "value": true
+    }
+  ]
+}

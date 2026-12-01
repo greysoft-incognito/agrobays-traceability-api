@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agrobays.com/schemas/events/lot.received.v1.json",
+  "title": "lot.received payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "lot_code",
+    "inputs",
+    "custody_model"
+  ],
+  "properties": {
+    "lot_code": {
+      "$ref": "common.v1.json#/$defs/code"
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.v1.json#/$defs/batch_input"
+      }
+    },
+    "custody_model": {
+      "$ref": "common.v1.json#/$defs/custody_model"
+    },
+    "facts": {
+      "$ref": "common.v1.json#/$defs/facts"
+    }
+  },
+  "x-stage": "aggregation"
+}

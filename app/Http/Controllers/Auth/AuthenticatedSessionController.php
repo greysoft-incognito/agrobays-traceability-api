@@ -6,34 +6,24 @@ use App\Enums\HttpStatus;
 use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
+use App\Http\Resources\AuthSessionResource;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use DeviceDetector\DeviceDetector;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Broadcast;
 
 class AuthenticatedSessionController extends Controller
 {
     /**
-     * Handle an incoming authentication request.
-     *
-     * @return \Illuminate\Http\Response
+     * Sign in with email and password and receive an API token.
      */
     public function store(LoginRequest $request)
     {
-        try {
-            $user = $request->authenticate();
-            $user ??= $request->user();
+        $user = $request->authenticate() ?? $request->user();
 
-            return $this->setUserData($request, $user);
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            return Provider::response()->error([
-                'message' => $e->getMessage(),
-                'errors' => [
-                    'email' => $e->getMessage(),
-                ],
-            ], HttpStatus::UNPROCESSABLE_ENTITY);
-        }
+        return $this->setUserData($request, $user);
     }
 
     public function setUserData(Request|LoginRequest $request, User $user)
@@ -44,10 +34,20 @@ class AuthenticatedSessionController extends Controller
 
         $user->save();
 
-        return Provider::response()->success(new UserResource($user), HttpStatus::ACCEPTED, [
-            'message' => 'Login was successfull',
-            'token' => $token->plainTextToken,
-            'abilities' => $token->accessToken->abilities,
+        return Provider::response()->success(
+            new AuthSessionResource((object) ['token' => $token, 'user' => $user]),
+            HttpStatus::ACCEPTED,
+            ['message' => __('Login was successful')]
+        );
+    }
+
+    /**
+     * The signed-in user in the active tenant.
+     */
+    public function me(Request $request)
+    {
+        return Provider::response()->success(new UserResource($request->user()), HttpStatus::OK, [
+            'message' => HttpStatus::message(HttpStatus::OK),
         ]);
     }
 
@@ -95,7 +95,7 @@ class AuthenticatedSessionController extends Controller
     /**
      * Destroy an authenticated session.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(Request $request)
     {
@@ -119,7 +119,7 @@ class AuthenticatedSessionController extends Controller
     /**
      * Destroy all selected authenticated sessions.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroyTokens(Request $request)
     {
@@ -163,7 +163,7 @@ class AuthenticatedSessionController extends Controller
     /**
      * Authenticate the request for channel access.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function broadcastingAuth(Request $request)
     {

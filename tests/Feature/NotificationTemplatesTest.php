@@ -12,40 +12,37 @@ class NotificationTemplatesTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testCanListNotificationTemplates(): void
+    public function test_can_list_notification_templates(): void
     {
         $admin = User::factory()->unverified()->create();
 
         $this->artisan('app:sync-roles');
-        $admin->syncRoles(config('permission-defs.roles', []));
-        $admin->syncPermissions(config('permission-defs.permissions', []));
+        $this->grantPlatformRoles($admin);
 
-        $response = $this->actingAs($admin)->get('api/admin/configurations/notifications/templates');
+        $response = $this->actingAs($admin)->get('/api/v1/admin/configurations/notifications/templates');
 
         $response->assertOk();
         $response->assertJsonIsArray('data');
     }
 
-    public function testCanGetNotificationTemplate(): void
+    public function test_can_get_notification_template(): void
     {
         $admin = User::factory()->unverified()->create();
 
         $this->artisan('app:sync-roles');
-        $admin->syncRoles(config('permission-defs.roles', []));
-        $admin->syncPermissions(config('permission-defs.permissions', []));
+        $this->grantPlatformRoles($admin);
 
         $key = array_keys(config('messages'))[0];
-        $response = $this->actingAs($admin)->get('api/admin/configurations/notifications/templates/' . $key);
+        $response = $this->actingAs($admin)->get('/api/v1/admin/configurations/notifications/templates/'.$key);
         $response->assertOk();
     }
 
-    public function testCanParseNotificationTemplate(): void
+    public function test_can_parse_notification_template(): void
     {
         $admin = User::factory()->unverified()->create();
 
         $this->artisan('app:sync-roles');
-        $admin->syncRoles(config('permission-defs.roles', []));
-        $admin->syncPermissions(config('permission-defs.permissions', []));
+        $this->grantPlatformRoles($admin);
 
         $key = array_keys(config('messages'))[3];
 
@@ -64,7 +61,7 @@ class NotificationTemplatesTest extends TestCase
 
         $this->assertStringContainsString('0000', $message->toPlain());
         $this->assertStringContainsString('0000-0000-0000-0000', $message->toMail()->render());
-        $this->assertStringContainsString('©' . date('Y'), $message->toMail()->render());
+        $this->assertStringContainsString('©'.date('Y'), $message->toMail()->render());
         $this->assertInstanceOf(MailMessage::class, $message->toMail());
     }
 }

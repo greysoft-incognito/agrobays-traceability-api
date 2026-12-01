@@ -1,0 +1,16 @@
+{
+  "origin_code": "ORG-0001",
+  "name": "Hassan Layer Farm",
+  "kind": "facility",
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      7.4386,
+      10.5105
+    ]
+  },
+  "accuracy_m": 6.5,
+  "capture_method": "gps",
+  "producer_actor_id": 12,
+  "facts": []
+}

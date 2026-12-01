@@ -1,0 +1,21 @@
+{
+  "lot_code": "AG-0001",
+  "inputs": [
+    {
+      "batch_code": "H-20261201-0001",
+      "quantity": {
+        "quantity": 40,
+        "unit": "crate"
+      }
+    },
+    {
+      "batch_code": "H-20261201-0002",
+      "quantity": {
+        "quantity": 25,
+        "unit": "crate"
+      }
+    }
+  ],
+  "custody_model": "segregated",
+  "facts": []
+}

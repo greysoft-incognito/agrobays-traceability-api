@@ -1,0 +1,13 @@
+{
+  "origin_code": "ORG-0001",
+  "facts": [
+    {
+      "key": "flock.size",
+      "value": 1200
+    },
+    {
+      "key": "feed.type",
+      "value": "layer mash"
+    }
+  ]
+}

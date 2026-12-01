@@ -43,7 +43,7 @@ class MakePolicies extends Command
                 ->replace('/', '\\')
                 ->remove('.php')
                 ->toString())
-            ->filter(fn ($name) => new $name() instanceof Model)
+            ->filter(fn ($name) => new $name instanceof Model)
             ->map(
                 fn ($path) => str($path)
                     ->afterLast('Models\\')

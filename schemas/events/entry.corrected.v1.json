@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agrobays.com/schemas/events/entry.corrected.v1.json",
+  "title": "entry.corrected payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "reason",
+    "corrected_type",
+    "corrected_payload"
+  ],
+  "properties": {
+    "reason": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 255
+    },
+    "corrected_type": {
+      "type": "string",
+      "enum": [
+        "origin.registered",
+        "production.recorded",
+        "harvest.collected",
+        "lot.received",
+        "storage.recorded",
+        "lot.graded",
+        "crates.packed",
+        "labels.printed",
+        "dispatch.sent",
+        "crate.assigned"
+      ]
+    },
+    "corrected_payload": {
+      "type": "object",
+      "description": "Full replacement payload, validated against the schema of corrected_type."
+    }
+  }
+}

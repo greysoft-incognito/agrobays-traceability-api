@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agrobays.com/schemas/events/crate.assigned.v1.json",
+  "title": "crate.assigned payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "crate_code",
+    "buyer_ref"
+  ],
+  "properties": {
+    "crate_code": {
+      "$ref": "common.v1.json#/$defs/code"
+    },
+    "buyer_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "received_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  },
+  "x-stage": "buyer"
+}

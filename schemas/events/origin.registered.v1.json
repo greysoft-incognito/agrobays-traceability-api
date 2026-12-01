@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agrobays.com/schemas/events/origin.registered.v1.json",
+  "title": "origin.registered payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "origin_code",
+    "name",
+    "kind",
+    "geometry",
+    "capture_method"
+  ],
+  "properties": {
+    "origin_code": {
+      "$ref": "common.v1.json#/$defs/code"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "kind": {
+      "enum": [
+        "point",
+        "polygon",
+        "facility"
+      ]
+    },
+    "geometry": {
+      "oneOf": [
+        {
+          "$ref": "common.v1.json#/$defs/geojson_point"
+        },
+        {
+          "$ref": "common.v1.json#/$defs/geojson_polygon"
+        }
+      ]
+    },
+    "accuracy_m": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "capture_method": {
+      "enum": [
+        "gps",
+        "map_drawn",
+        "imported"
+      ]
+    },
+    "producer_actor_id": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "facts": {
+      "$ref": "common.v1.json#/$defs/facts"
+    }
+  },
+  "x-stage": "origin"
+}

@@ -60,7 +60,7 @@ class TempUser extends Model
         $fname = str($data['name'])->explode(' ')->first(null, $data['firstname'] ?? '');
         $lname = str($data['name'])->explode(' ')->last(fn ($n) => $n !== $fname, $data['lastname'] ?? '');
 
-        /** @var \App\Models\TempUser $user */
+        /** @var TempUser $user */
         return static::updateOrCreate(
             [
                 'email' => $data['email'],
