@@ -18,9 +18,6 @@ client whose data must stay in-country.
 ## 1. Server requirements
 
 - PHP 8.3+ with `pdo_pgsql`, `pgsql`, `bcmath`, `intl`, `gd`, `zip`, `mbstring`, `redis` (if using Redis)
-- Composer 2
-- nginx (or another web server that can pass to PHP-FPM)
-- Supervisor (or systemd) to keep the queue worker running
 - Outbound HTTPS to your SMS provider (KudiSMS or Twilio)
 
 ## 2. Provision the database
@@ -35,22 +32,20 @@ psql "host=<db-host> user=<admin> dbname=postgres sslmode=require" \
 
 This creates:
 
-- the `agrobays` role: login, **not** a superuser, **no** `BYPASSRLS`
-- the `agrobays` database, owned by that role, with PostGIS enabled
+- the `traceability` role: login, **not** a superuser, **no** `BYPASSRLS`
+- the `traceability` database, owned by that role, with PostGIS enabled
 
 The app must connect as this role. If it connects as a superuser or a role with
 `BYPASSRLS`, Postgres skips row-level security and tenants are no longer isolated.
 Check it with:
 
 ```sql
-select rolsuper, rolbypassrls from pg_roles where rolname = 'agrobays';  -- both false
+select rolsuper, rolbypassrls from pg_roles where rolname = 'traceability';  -- both false
 ```
 
 On a managed service where `CREATE EXTENSION postgis` needs the admin role, run
 that line as the admin before the first migration. The `enable_postgis` migration
 skips the step when the extension already exists.
-
-You don't need `agrobays_test` in production. Delete that line, or the database it creates.
 
 ## 3. Environment
 
@@ -62,7 +57,7 @@ Copy `.env.example` to `.env` on the server and set at least:
 | `APP_DEBUG` | `false` |
 | `APP_URL` | Public base URL, e.g. `https://api.example.com` |
 | `APP_KEY` | Generate once with `php artisan key:generate --show` (see the warning below) |
-| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | The `agrobays` role and database |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | The `traceability` role and database |
 | `DB_SSLMODE` | `require` when the database is remote |
 | `QUEUE_CONNECTION` | `database` or `redis` |
 | `CACHE_STORE`, `SESSION_DRIVER` | `database` or `redis` |
@@ -77,13 +72,11 @@ Leave `PAYSTACK_*` and Stripe keys unset. Payments are out of scope and not rout
 > an HMAC keyed by it. A new key makes existing identities unreadable. To rotate, put the
 > old key in `APP_PREVIOUS_KEYS` and re-encrypt the identities before you remove it.
 
-Keep `.env` out of the repository and readable only by the deploy user.
-
 ## 4. First deploy
 
 ```bash
-git clone https://github.com/greysoft-incognito/agrobays-traceability-api.git /var/www/agrobays-api
-cd /var/www/agrobays-api
+git clone https://github.com/greysoft-incognito/agrobays-traceability-api.git /var/www/traceability-api
+cd /var/www/traceability-api
 
 composer install --no-dev --optimize-autoloader --no-interaction
 cp .env.example .env              # then edit as above
@@ -108,62 +101,27 @@ Set the SMS channel for field sign-in in the runtime configuration (stored in th
 
 ## 5. Web server
 
-Point nginx at `public/`:
+Use the standard Laravel nginx config with root `/var/www/traceability-api/public` and
+`client_max_body_size 20m` for evidence uploads.
 
-```nginx
-server {
-    listen 443 ssl http2;
-    server_name api.example.com;
-    root /var/www/agrobays-api/public;
-    index index.php;
-
-    client_max_body_size 20m;
-
-    location / {
-        try_files $uri $uri/ /index.php?$query_string;
-    }
-
-    location ~ \.php$ {
-        include fastcgi_params;
-        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
-        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
-    }
-}
-```
-
-Terminate TLS at nginx or at the load balancer. If a load balancer terminates TLS,
-add its address to `trustProxies(at: ...)` in `bootstrap/app.php` so the app reads the
-`X-Forwarded-*` headers. URLs are generated as HTTPS when `APP_ENV=production`.
+If a load balancer terminates TLS, add its address to `trustProxies(at: ...)` in
+`bootstrap/app.php` so the app reads the `X-Forwarded-*` headers. URLs are generated as HTTPS when `APP_ENV=production`.
 
 ## 6. Queue worker and scheduler
 
-Supervisor program (`/etc/supervisor/conf.d/agrobays-worker.conf`):
-
-```ini
-[program:agrobays-worker]
-command=php /var/www/agrobays-api/artisan queue:work --tries=3 --max-time=3600
-user=www-data
-numprocs=2
-process_name=%(program_name)s_%(process_num)02d
-autostart=true
-autorestart=true
-stopwaitsecs=3600
-redirect_stderr=true
-stdout_logfile=/var/www/agrobays-api/storage/logs/worker.log
-```
-
-`scripts/generate-supervisor-config.sh www-data 2 database` writes a similar file.
+`scripts/generate-supervisor-config.sh www-data 2 database` writes the Supervisor config
+for the worker.
 
 Cron for the deploy user:
 
 ```cron
-* * * * * cd /var/www/agrobays-api && php artisan schedule:run >> /dev/null 2>&1
+* * * * * cd /var/www/traceability-api && php artisan schedule:run >> /dev/null 2>&1
 ```
 
 ## 7. Later deploys
 
 ```bash
-cd /var/www/agrobays-api
+cd /var/www/traceability-api
 php artisan down --retry=30
 git fetch origin && git checkout <release-tag-or-main>
 composer install --no-dev --optimize-autoloader --no-interaction
@@ -181,14 +139,13 @@ Do not run `db:seed` on later deploys, except when a release note asks for a spe
 - `GET /api/v1/schemas/events` lists the event schemas.
 - `GET /docs/api.json` matches `docs/openapi.json` at the deployed commit.
 - A test sign-in works: `POST /api/v1/auth/login` for the web, and `POST /api/v1/auth/otp/request` for a field phone. Check that the SMS arrives.
-- The worker is running: `supervisorctl status agrobays-worker:*`.
+- The worker is running: `supervisorctl status traceability-worker:*`.
 
 ## 9. Backups and recovery
 
 - Turn on automated daily backups with point-in-time recovery on the database (at least 14 days).
 - Back up `storage/app` (uploaded evidence files) on the same schedule, or put uploads in object storage with versioning.
 - Store `APP_KEY` separately from the database backup, in a secrets manager. A database backup can't be read without it.
-- Rehearse a restore into a staging database before the pilot goes live.
 
 The `events` and `facts` tables are append-only, and a trigger rejects UPDATE and
 DELETE on them. Never fix production data by editing those rows. Record a
