@@ -6,14 +6,18 @@ use App\Core\Support\CanonicalJson;
 
 /**
  * A frozen, plain-data copy of everything upstream of one batch that a profile may judge:
- * batches with their shares, links, origins, responsible actors and the consistency flags
- * raised on the events that made or drew from them.
+ * batches with their shares, links, origins, responsible actors, the consistency flags raised
+ * on the events that made or drew from them, those events themselves, the sites they happened
+ * at and the current dictionary facts about every subject on the path.
  *
  * @phpstan-type BatchData array{code: string, kind: string, commodity: string|null, grade: string|null, quantity: float, unit: string, amount: string, pieces: string|null, produced_at: string, share: float, origin: string|null, collected_on: string|null, site: string|null}
  * @phpstan-type LinkData array{from: string, to: string, kind: string, quantity: float, unit: string}
- * @phpstan-type OriginData array{code: string, name: string, kind: string, site: string|null, latitude: float|null, longitude: float|null, accuracy_m: float|null, actor: string|null}
+ * @phpstan-type OriginData array{code: string, name: string, kind: string, site: string|null, latitude: float|null, longitude: float|null, accuracy_m: float|null, actor: string|null, geometry?: array|null, area_ha?: float|null}
  * @phpstan-type ActorData array{code: string, name: string, pseudonym: string, status: string, verified_at: string|null, registered_at: string}
  * @phpstan-type FlagData array{event_id: string, type: string, flag: string, detail: string, subject: string}
+ * @phpstan-type EventData array{id: string, type: string, stage: string, occurred_at: string, site: string|null, batches: array<int, string>, payload: array}
+ * @phpstan-type SiteData array{code: string, name: string, kind: string}
+ * @phpstan-type FactData array{subject: string, ref: string, key: string, value: mixed, unit: string|null, evidence: bool, recorded_at: string}
  */
 final class LineageSnapshot
 {
@@ -23,6 +27,9 @@ final class LineageSnapshot
      * @param  array<string, OriginData>  $origins
      * @param  array<string, ActorData>  $actors
      * @param  array<int, FlagData>  $flags
+     * @param  array<int, EventData>  $events
+     * @param  array<string, SiteData>  $sites
+     * @param  array<int, FactData>  $facts
      */
     public function __construct(
         public readonly string $root,
@@ -31,11 +38,27 @@ final class LineageSnapshot
         public readonly array $origins,
         public readonly array $actors,
         public readonly array $flags,
+        public readonly array $events = [],
+        public readonly array $sites = [],
+        public readonly array $facts = [],
     ) {}
 
+    /**
+     * Snapshots stored before events, sites and facts were captured read back with those empty.
+     */
     public static function fromArray(array $data): self
     {
-        return new self($data['root'], $data['batches'], $data['links'], $data['origins'], $data['actors'], $data['flags']);
+        return new self(
+            $data['root'],
+            $data['batches'],
+            $data['links'],
+            $data['origins'],
+            $data['actors'],
+            $data['flags'],
+            $data['events'] ?? [],
+            $data['sites'] ?? [],
+            $data['facts'] ?? [],
+        );
     }
 
     public function toArray(): array
@@ -47,6 +70,9 @@ final class LineageSnapshot
             'origins' => $this->origins,
             'actors' => $this->actors,
             'flags' => $this->flags,
+            'events' => $this->events,
+            'sites' => $this->sites,
+            'facts' => $this->facts,
         ];
     }
 
@@ -125,5 +151,53 @@ final class LineageSnapshot
         }
 
         return $path;
+    }
+
+    /**
+     * @return SiteData|null
+     */
+    public function site(?string $code): ?array
+    {
+        return $code ? $this->sites[$code] ?? null : null;
+    }
+
+    /**
+     * Current events of one type, oldest first.
+     *
+     * @return array<int, EventData>
+     */
+    public function eventsOfType(string $type): array
+    {
+        return array_values(array_filter($this->events, fn (array $event) => $event['type'] === $type));
+    }
+
+    /**
+     * Current events that made or drew from a batch, oldest first.
+     *
+     * @return array<int, EventData>
+     */
+    public function eventsOf(string $batchCode): array
+    {
+        return array_values(array_filter($this->events, fn (array $event) => in_array($batchCode, $event['batches'], true)));
+    }
+
+    /**
+     * The current fact about a subject, e.g. fact('origin', 'ORG-0001', 'country_of_production').
+     *
+     * @return FactData|null
+     */
+    public function fact(string $subject, ?string $ref, string $key): ?array
+    {
+        if (! $ref) {
+            return null;
+        }
+
+        foreach ($this->facts as $fact) {
+            if ($fact['subject'] === $subject && $fact['ref'] === $ref && $fact['key'] === $key) {
+                return $fact;
+            }
+        }
+
+        return null;
     }
 }
