@@ -24,6 +24,7 @@ trait CapturesChainEvents
         'crate.assigned' => 'buyer',
         'production.recorded' => 'production',
         'entry.corrected' => 'processing',
+        'origin.registered' => 'origin',
     ];
 
     protected function eggTenant(): Tenant

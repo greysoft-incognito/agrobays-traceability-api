@@ -6,8 +6,7 @@ use App\Core\Genealogy\Projection\ProjectionContext;
 use App\Core\Genealogy\Projection\Projector;
 
 /**
- * Events kept in the log without changing the genealogy: origin registration from the field and
- * label printing.
+ * Events kept in the log without changing the genealogy, such as label printing.
  */
 class RecordOnlyProjector extends Projector
 {
@@ -19,7 +18,6 @@ class RecordOnlyProjector extends Projector
     {
         return match (true) {
             isset($payload['codes']) => __('Printed :count', ['count' => trans_choice(':count label|:count labels', count($payload['codes']))]),
-            isset($payload['origin_code']) => __('Registered origin :code', ['code' => $payload['origin_code']]),
             default => __('Recorded'),
         };
     }

@@ -9,6 +9,7 @@ use App\Core\Genealogy\Projection\Projectors\DispatchSentProjector;
 use App\Core\Genealogy\Projection\Projectors\HarvestCollectedProjector;
 use App\Core\Genealogy\Projection\Projectors\LotGradedProjector;
 use App\Core\Genealogy\Projection\Projectors\LotReceivedProjector;
+use App\Core\Genealogy\Projection\Projectors\OriginRegisteredProjector;
 use App\Core\Genealogy\Projection\Projectors\ProductionRecordedProjector;
 use App\Core\Genealogy\Projection\Projectors\RecordOnlyProjector;
 use App\Core\Genealogy\Projection\Projectors\StorageRecordedProjector;
@@ -24,7 +25,7 @@ class ProjectorRegistry
      * @var array<string, class-string<Projector>>
      */
     public const PROJECTORS = [
-        'origin.registered' => RecordOnlyProjector::class,
+        'origin.registered' => OriginRegisteredProjector::class,
         'production.recorded' => ProductionRecordedProjector::class,
         'harvest.collected' => HarvestCollectedProjector::class,
         'lot.received' => LotReceivedProjector::class,
