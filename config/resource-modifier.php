@@ -41,8 +41,6 @@ return [
     'paginated_response_meta' => [
         'to' => 'to',
         'from' => 'from',
-        'links' => 'links',
-        'path' => 'path',
         'total' => 'total',
         'per_page' => 'per_page',
         'last_page' => 'last_page',

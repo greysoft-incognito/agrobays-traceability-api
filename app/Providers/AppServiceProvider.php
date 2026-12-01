@@ -8,6 +8,7 @@ use App\Helpers\Provider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -30,6 +31,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Provider::buildResponseMacros();
+
+        foreach (['actor', 'origin', 'site'] as $parameter) {
+            Route::pattern($parameter, '[0-9a-fA-F-]{36}');
+        }
 
         // Force https
         if (config('app.env') === 'production' || config('app.force_https')) {
