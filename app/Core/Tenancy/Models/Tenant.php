@@ -73,6 +73,14 @@ class Tenant extends Model
         return static::firstOrCreate(['slug' => self::PLATFORM_SLUG], ['name' => 'Agrobays', 'settings' => []]);
     }
 
+    /**
+     * Whether this workspace checks batches against the profile with this slug.
+     */
+    public function enablesProfile(string $slug): bool
+    {
+        return $this->settings->get('active_profile') === $slug;
+    }
+
     public function isActive(): bool
     {
         return $this->status === TenantStatus::ACTIVE;

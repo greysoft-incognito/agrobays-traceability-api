@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Console\Commands\PublishProfiles;
 use App\Console\Commands\SyncRoles;
 use App\Core\Tenancy\Models\Tenant;
 use App\Models\User;
@@ -33,6 +34,8 @@ class DatabaseSeeder extends Seeder
                 '--no-interaction' => true,
             ]);
         }
+
+        Artisan::call(PublishProfiles::class);
 
         $this->call(EggPilotSeeder::class);
     }

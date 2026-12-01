@@ -1929,6 +1929,287 @@
                 }
             }
         },
+        "/documents": {
+            "get": {
+                "operationId": "documents.index",
+                "summary": "Issued documents, newest first. Filter by `batch_code`",
+                "tags": [
+                    "Document"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/DocumentCollection"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total",
+                                                "from",
+                                                "to"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "documents.store",
+                "summary": "Issue the profile's document from a validation run that met every requirement",
+                "tags": [
+                    "Document"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "validation_run_id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    }
+                                },
+                                "required": [
+                                    "validation_run_id"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 201
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/DocumentResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/documents/{document}": {
+            "get": {
+                "operationId": "documents.show",
+                "tags": [
+                    "Document"
+                ],
+                "parameters": [
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "description": "The document ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/DocumentResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/documents/{document}/download": {
+            "get": {
+                "operationId": "documents.download",
+                "summary": "The document as a PDF, or as the JSON package whose SHA-256 is the content hash",
+                "tags": [
+                    "Document"
+                ],
+                "parameters": [
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "description": "The document ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "format",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "pdf",
+                                "json",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Content-Disposition": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-Content-Hash": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/events": {
             "get": {
                 "operationId": "events.index",
@@ -4018,6 +4299,159 @@
                 "security": []
             }
         },
+        "/profiles": {
+            "get": {
+                "operationId": "profiles.index",
+                "summary": "Destination profiles: enabled in this workspace, available to enable, or planned",
+                "tags": [
+                    "Profile"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProfileCollection"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total",
+                                                "from",
+                                                "to"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/profile-versions/{profileVersion}": {
+            "get": {
+                "operationId": "profile-versions.show",
+                "tags": [
+                    "Profile"
+                ],
+                "parameters": [
+                    {
+                        "name": "profileVersion",
+                        "in": "path",
+                        "required": true,
+                        "description": "The profile version ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProfileVersionResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/public/crates/{code}": {
             "get": {
                 "operationId": "public.crates.show",
@@ -4962,6 +5396,269 @@
                 }
             }
         },
+        "/validation-runs": {
+            "post": {
+                "operationId": "validation-runs.store",
+                "summary": "Check a batch against a profile version and record the result: the gap report",
+                "tags": [
+                    "ValidationRun"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "batch_code": {
+                                        "type": "string",
+                                        "maxLength": 48
+                                    },
+                                    "profile_version_id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    }
+                                },
+                                "required": [
+                                    "batch_code",
+                                    "profile_version_id"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 201
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ValidationRunResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/validation-runs/latest": {
+            "get": {
+                "operationId": "validation-runs.latest",
+                "summary": "The most recent recorded run for a batch and profile version",
+                "tags": [
+                    "ValidationRun"
+                ],
+                "parameters": [
+                    {
+                        "name": "batch_code",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 48
+                        }
+                    },
+                    {
+                        "name": "profile_version_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ValidationRunResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                "No validation run for this batch."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/validation-runs/lots": {
+            "get": {
+                "operationId": "validation-runs.lots",
+                "summary": "Graded lots, newest first, each checked as it stands now against `profile_version_id`\n(default: the latest version of this workspace's profile). Nothing is recorded",
+                "tags": [
+                    "ValidationRun"
+                ],
+                "parameters": [
+                    {
+                        "name": "profile_version_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/LotValidationCollection"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total",
+                                                "from",
+                                                "to"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/verify/with-code/{type}": {
             "post": {
                 "operationId": "verification.store",
@@ -5223,7 +5920,10 @@
                     "identity.read",
                     "member.added",
                     "member.changed",
-                    "member.removed"
+                    "member.removed",
+                    "validation.run",
+                    "document.issued",
+                    "document.downloaded"
                 ],
                 "title": "AccessAction"
             },
@@ -5912,6 +6612,165 @@
                 ],
                 "title": "DictionaryKeyResource"
             },
+            "DocumentCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/DocumentListResource"
+                },
+                "title": "DocumentCollection"
+            },
+            "DocumentListResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "batch_code": {
+                        "type": "string"
+                    },
+                    "type_label": {
+                        "type": "string"
+                    },
+                    "issued_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "batch_code",
+                    "type_label",
+                    "issued_at"
+                ],
+                "title": "DocumentListResource"
+            },
+            "DocumentResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "const": "movement_certificate"
+                    },
+                    "type_label": {
+                        "type": "string"
+                    },
+                    "batch_code": {
+                        "type": "string"
+                    },
+                    "issued_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "validation_run_id": {
+                        "type": "string"
+                    },
+                    "profile_version": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "slug": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "version": {
+                                "type": "string"
+                            },
+                            "met": {
+                                "type": "integer"
+                            },
+                            "total": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "slug",
+                            "name",
+                            "version",
+                            "met",
+                            "total"
+                        ]
+                    },
+                    "content_hash": {
+                        "type": "string"
+                    },
+                    "verify_path": {
+                        "type": "string"
+                    },
+                    "fields": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "label": {
+                                    "type": "string"
+                                },
+                                "value": {
+                                    "type": "string"
+                                },
+                                "mono": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "label",
+                                "value"
+                            ]
+                        }
+                    },
+                    "lineage": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "downloads": {
+                        "type": "object",
+                        "properties": {
+                            "pdf": {
+                                "type": "string"
+                            },
+                            "json": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "pdf",
+                            "json"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "type",
+                    "type_label",
+                    "batch_code",
+                    "issued_at",
+                    "validation_run_id",
+                    "profile_version",
+                    "content_hash",
+                    "verify_path",
+                    "fields",
+                    "lineage",
+                    "downloads"
+                ],
+                "title": "DocumentResource"
+            },
             "EventCollection": {
                 "type": "array",
                 "items": {
@@ -6419,6 +7278,48 @@
                 ],
                 "title": "LoginRequest"
             },
+            "LotValidationCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/LotValidationResource"
+                },
+                "title": "LotValidationCollection"
+            },
+            "LotValidationResource": {
+                "type": "object",
+                "properties": {
+                    "lot_code": {
+                        "type": "string"
+                    },
+                    "farm": {
+                        "type": "string"
+                    },
+                    "crates": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/RunStatus"
+                    },
+                    "gap_count": {
+                        "type": "integer"
+                    },
+                    "gaps_summary": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "lot_code",
+                    "farm",
+                    "crates",
+                    "status",
+                    "gap_count",
+                    "gaps_summary"
+                ],
+                "title": "LotValidationResource"
+            },
             "MemberCollection": {
                 "type": "array",
                 "items": {
@@ -6448,7 +7349,7 @@
                         ]
                     },
                     "access_level": {
-                        "type": "string"
+                        "$ref": "#/components/schemas/AccessLevel"
                     },
                     "role_label": {
                         "type": "string"
@@ -6694,6 +7595,129 @@
                 ],
                 "title": "OriginResource"
             },
+            "ProfileCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/ProfileResource"
+                },
+                "title": "ProfileCollection"
+            },
+            "ProfileResource": {
+                "type": "object",
+                "properties": {
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "planned",
+                            "enabled",
+                            "available"
+                        ]
+                    },
+                    "status_label": {
+                        "type": "string"
+                    },
+                    "version_label": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "latest_version_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "slug",
+                    "name",
+                    "status",
+                    "status_label",
+                    "version_label",
+                    "description",
+                    "latest_version_id"
+                ],
+                "title": "ProfileResource"
+            },
+            "ProfileVersionResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "published",
+                            "draft"
+                        ]
+                    },
+                    "published_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "locked": {
+                        "type": "boolean"
+                    },
+                    "contract": {
+                        "type": "object",
+                        "properties": {
+                            "identity": {
+                                "type": "string"
+                            },
+                            "minimum_data": {
+                                "type": "string"
+                            },
+                            "rules": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "output": {
+                                "type": "string"
+                            },
+                            "submission": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "identity",
+                            "minimum_data",
+                            "rules",
+                            "output",
+                            "submission"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "slug",
+                    "name",
+                    "version",
+                    "status",
+                    "published_at",
+                    "locked",
+                    "contract"
+                ],
+                "title": "ProfileVersionResource"
+            },
             "PublicCrateResource": {
                 "type": "object",
                 "properties": {
@@ -6759,6 +7783,14 @@
                     "privacy_note"
                 ],
                 "title": "PublicCrateResource"
+            },
+            "RunStatus": {
+                "type": "string",
+                "enum": [
+                    "met",
+                    "gaps"
+                ],
+                "title": "RunStatus"
             },
             "SiteCollection": {
                 "type": "array",
@@ -7182,7 +8214,8 @@
                         "type": [
                             "string",
                             "null"
-                        ]
+                        ],
+                        "description": "Name of the destination profile this workspace checks batches against."
                     }
                 },
                 "required": [
@@ -7546,6 +8579,154 @@
                     "access_data"
                 ],
                 "title": "UserResource"
+            },
+            "ValidationRunResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "batch_code": {
+                        "type": "string"
+                    },
+                    "profile_version": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "slug": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "version": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "slug",
+                            "name",
+                            "version"
+                        ]
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/RunStatus"
+                    },
+                    "met": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "headline": {
+                        "type": "string"
+                    },
+                    "summary": {
+                        "type": "string"
+                    },
+                    "checked_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "snapshot_hash": {
+                        "type": "string"
+                    },
+                    "requirements": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "key": {
+                                    "type": "string"
+                                },
+                                "title": {
+                                    "type": "string"
+                                },
+                                "scope": {
+                                    "type": "string"
+                                },
+                                "result": {
+                                    "type": "string",
+                                    "enum": [
+                                        "met",
+                                        "gap"
+                                    ]
+                                },
+                                "subject": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "fix": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "gap_label": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "key",
+                                "title",
+                                "scope",
+                                "result",
+                                "subject",
+                                "fix",
+                                "gap_label"
+                            ]
+                        }
+                    },
+                    "blocking_subject": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "kind": {
+                                "type": "string",
+                                "enum": [
+                                    "actor",
+                                    "origin"
+                                ]
+                            },
+                            "ref": {
+                                "type": "string"
+                            },
+                            "label": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "kind",
+                            "ref",
+                            "label"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "batch_code",
+                    "profile_version",
+                    "status",
+                    "met",
+                    "total",
+                    "headline",
+                    "summary",
+                    "checked_at",
+                    "snapshot_hash",
+                    "requirements",
+                    "blocking_subject"
+                ],
+                "title": "ValidationRunResource"
             },
             "ValueType": {
                 "type": "string",

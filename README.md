@@ -97,6 +97,25 @@ see names and identities, other members see pseudonyms, and the public crate pag
 Identity, genealogy, trace and public reads and member changes are written to the
 append-only `access_logs` table (`GET /api/v1/access-logs`).
 
+## Profiles and documents
+
+A destination profile version (`App\Profiles`) is a contract, a list of requirements and the
+document it issues. `php artisan profiles:publish` records new versions in `profile_versions`
+and fails if a published version's contract or rules changed; changes ship as a new version.
+A workspace checks batches against the profile in its `active_profile` setting.
+
+`POST /api/v1/validation-runs` freezes the batch's upstream lineage into a snapshot
+(`App\Trace\Assurance\LineageSnapshotBuilder`), checks each requirement and stores the run
+with the snapshot and its SHA-256. Gaps name the batch, origin or actor to fix.
+`links.balanced` reads the quantity flags on current events that made or drew from a batch
+on the path. `GET /api/v1/validation-runs/lots` checks graded lots as they stand without
+storing anything.
+
+`POST /api/v1/documents` issues a certificate from the latest run of a batch when every
+requirement was met. Its content is built from the run's snapshot and numbered per workspace
+and year (`DMC-2026-000001`). The JSON download is the content in canonical form, so its
+SHA-256 equals `content_hash`; the PDF prints both hashes. Runs and documents are append-only.
+
 ## Module layout
 
 | Namespace | Holds | May depend on |

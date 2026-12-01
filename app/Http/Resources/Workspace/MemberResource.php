@@ -32,6 +32,7 @@ class MemberResource extends JsonResource
             'initials' => collect([$this->firstname, $this->lastname])->filter()->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->implode(''),
             'email' => $this->email,
             'phone' => $this->phone,
+            /** @var AccessLevel */
             'access_level' => $level,
             'role_label' => str($level->value)->headline()->toString(),
             'devices_label' => $devices ? trans_choice(':count device|:count devices', $devices) : __('No devices'),

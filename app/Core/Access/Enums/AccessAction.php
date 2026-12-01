@@ -14,6 +14,9 @@ enum AccessAction: string
     case MEMBER_ADDED = 'member.added';
     case MEMBER_CHANGED = 'member.changed';
     case MEMBER_REMOVED = 'member.removed';
+    case VALIDATION_RUN = 'validation.run';
+    case DOCUMENT_ISSUED = 'document.issued';
+    case DOCUMENT_DOWNLOADED = 'document.downloaded';
 
     /**
      * A sentence fragment that follows the viewer's name, e.g. "read genealogy of AB-0001".
@@ -30,6 +33,9 @@ enum AccessAction: string
             self::MEMBER_ADDED => __('added member :subject', ['subject' => $subject]),
             self::MEMBER_CHANGED => __('changed the access of :subject', ['subject' => $subject]),
             self::MEMBER_REMOVED => __('removed member :subject', ['subject' => $subject]),
+            self::VALIDATION_RUN => __('checked :subject against its profile', ['subject' => $subject]),
+            self::DOCUMENT_ISSUED => __('generated :subject', ['subject' => $subject]),
+            self::DOCUMENT_DOWNLOADED => __('downloaded :subject', ['subject' => $subject]),
         };
     }
 }
