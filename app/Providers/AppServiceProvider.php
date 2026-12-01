@@ -32,9 +32,11 @@ class AppServiceProvider extends ServiceProvider
     {
         Provider::buildResponseMacros();
 
-        foreach (['actor', 'origin', 'site'] as $parameter) {
+        foreach (['actor', 'origin', 'site', 'event'] as $parameter) {
             Route::pattern($parameter, '[0-9a-fA-F-]{36}');
         }
+
+        Route::pattern('batch', '[A-Z]{1,4}-[0-9A-Z-]{1,32}');
 
         // Force https
         if (config('app.env') === 'production' || config('app.force_https')) {

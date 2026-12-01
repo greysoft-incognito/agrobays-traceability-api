@@ -28,6 +28,16 @@ enum AccessLevel: string
     }
 
     /**
+     * Levels that may record events.
+     *
+     * @return array<int, self>
+     */
+    public static function capturers(): array
+    {
+        return [self::PRODUCER, self::CLIENT_ADMIN, self::OPERATOR];
+    }
+
+    /**
      * Whether personal details of actors are visible at this level.
      */
     public function seesIdentities(): bool

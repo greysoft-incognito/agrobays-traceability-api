@@ -68,6 +68,24 @@ or the user's current tenant). Access levels (`producer`, `client_admin`, `buyer
 `operator`) are spatie roles scoped to the tenant in teams mode. Platform admin roles live
 in the Agrobays workspace (`Tenant::platform()`).
 
+## Events and genealogy
+
+`POST /api/v1/events` validates an envelope against the published schemas, stores it once
+(resending an id returns the stored event; the same id with other data is a 409) and
+projects it into batches and batch links in the same transaction
+(`App\Core\Genealogy\Projection`). Unknown references and reused codes are rejected.
+Quantity problems are not: the event is stored with status `flagged` and its `flags` say
+what to review (`over_allocated`, `mass_balance_mismatch`, `quantity_mismatch`,
+`unit_mismatch`, `unknown_grade`, `already_dispatched`, `fact_rejected`, `orphaned_batch`).
+
+A correction is a new event whose `supersedes` names the current version of the event it
+fixes, either `entry.corrected` or an event of the same type. The old event's links are
+replaced; batches it created that already moved on are kept and flagged.
+
+Trace shares (`App\Trace\Genealogy\GenealogyQuery`): backward, a parent accounts for its
+link quantity over everything that went into the child; forward, a child receives its link
+quantity over the parent's quantity. Shares multiply along a path and add across paths.
+
 ## Module layout
 
 | Namespace | Holds | May depend on |

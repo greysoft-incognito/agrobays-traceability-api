@@ -845,6 +845,493 @@
                 }
             }
         },
+        "/batches": {
+            "get": {
+                "operationId": "batches.index",
+                "summary": "List batches, newest first. Filter by `kind`, `origin_id` or a code prefix in `q`",
+                "tags": [
+                    "Batch"
+                ],
+                "parameters": [
+                    {
+                        "name": "kind",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/BatchKind"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/BatchCollection"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total",
+                                                "from",
+                                                "to"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/batches/{batch}": {
+            "get": {
+                "operationId": "batches.show",
+                "tags": [
+                    "Batch"
+                ],
+                "parameters": [
+                    {
+                        "name": "batch",
+                        "in": "path",
+                        "required": true,
+                        "description": "The batch code",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/BatchResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "commodity",
+                                                        "origin"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/batches/{batch}/events": {
+            "get": {
+                "operationId": "batches.events",
+                "summary": "The batch's history, oldest first: events on the batch and on everything upstream of it,\nfrom harvest on. Pass `scope=own` for events on this batch only",
+                "tags": [
+                    "Batch"
+                ],
+                "parameters": [
+                    {
+                        "name": "batch",
+                        "in": "path",
+                        "required": true,
+                        "description": "The batch code",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "scope",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "lineage",
+                                "own",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/TraceEventCollection"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total",
+                                                "from",
+                                                "to"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/batches/{batch}/genealogy": {
+            "get": {
+                "operationId": "batches.genealogy",
+                "summary": "The backward genealogy in stage columns, for display. `view=buyer` shows pseudonyms;\nmembers who can't see identities always get that view",
+                "tags": [
+                    "Batch"
+                ],
+                "parameters": [
+                    {
+                        "name": "batch",
+                        "in": "path",
+                        "required": true,
+                        "description": "The batch code",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "view",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "full",
+                                "buyer",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/GenealogyResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/batches/{batch}/trace": {
+            "get": {
+                "operationId": "batches.trace",
+                "summary": "Every batch upstream (`direction=backward`, the default) or downstream (`forward`) of this\none, with the share of this batch each accounts for or received",
+                "tags": [
+                    "Batch"
+                ],
+                "parameters": [
+                    {
+                        "name": "batch",
+                        "in": "path",
+                        "required": true,
+                        "description": "The batch code",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "direction",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/TraceDirection"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/TraceStepCollection"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total",
+                                                "from",
+                                                "to"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/commodities": {
             "get": {
                 "operationId": "commodities.index",
@@ -1301,6 +1788,204 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/events": {
+            "get": {
+                "operationId": "events.index",
+                "summary": "List events, newest first. Filter by `type`, `status` (accepted, flagged) or `current=1`\nto leave out events a correction replaced",
+                "tags": [
+                    "Event"
+                ],
+                "parameters": [
+                    {
+                        "name": "current",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/EventCollection"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total",
+                                                "from",
+                                                "to"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "events.store",
+                "summary": "Record one event. The body is validated against the published event schemas, then projected\ninto the genealogy. Sending the same id again returns the stored event with 200; the same id\nwith different data is a 409. Quantity problems do not reject the event: it is stored with\nstatus `flagged` and a list of flags",
+                "tags": [
+                    "Event"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreEventRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/events/{event}": {
+            "get": {
+                "operationId": "events.show",
+                "tags": [
+                    "Event"
+                ],
+                "parameters": [
+                    {
+                        "name": "event",
+                        "in": "path",
+                        "required": true,
+                        "description": "The event ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/EventResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "superseded_by"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
@@ -4203,6 +4888,172 @@
                 ],
                 "title": "AuthSessionResource"
             },
+            "BatchCollection": {
+                "type": "array",
+                "items": {
+                    "allOf": [
+                        {
+                            "$ref": "#/components/schemas/BatchResource"
+                        },
+                        {
+                            "type": "object",
+                            "required": [
+                                "commodity",
+                                "origin"
+                            ]
+                        }
+                    ]
+                },
+                "title": "BatchCollection"
+            },
+            "BatchKind": {
+                "type": "string",
+                "enum": [
+                    "harvest",
+                    "lot",
+                    "graded",
+                    "crate"
+                ],
+                "title": "BatchKind"
+            },
+            "BatchResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/BatchKind"
+                    },
+                    "stage": {
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "type": "number"
+                    },
+                    "unit": {
+                        "type": "string"
+                    },
+                    "allocated": {
+                        "type": "number"
+                    },
+                    "remaining": {},
+                    "grade": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "custody_model": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/CustodyModel"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "commodity": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "key": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "key",
+                            "name"
+                        ]
+                    },
+                    "origin": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "code": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "code",
+                            "name"
+                        ]
+                    },
+                    "produced_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "dispatch_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "dispatched_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "holder_ref": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "delivered_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "created_by_event_id": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "code",
+                    "kind",
+                    "stage",
+                    "quantity",
+                    "unit",
+                    "allocated",
+                    "remaining",
+                    "grade",
+                    "custody_model",
+                    "produced_at",
+                    "dispatch_code",
+                    "dispatched_at",
+                    "holder_ref",
+                    "delivered_at",
+                    "created_by_event_id"
+                ],
+                "title": "BatchResource"
+            },
             "CaptureMethod": {
                 "type": "string",
                 "enum": [
@@ -4345,6 +5196,15 @@
                 ],
                 "title": "Configuration"
             },
+            "CustodyModel": {
+                "type": "string",
+                "enum": [
+                    "identity_preserved",
+                    "segregated",
+                    "mass_balance"
+                ],
+                "title": "CustodyModel"
+            },
             "DictionaryKeyCollection": {
                 "type": "array",
                 "items": {
@@ -4407,6 +5267,113 @@
                     "help"
                 ],
                 "title": "DictionaryKeyResource"
+            },
+            "EventCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/EventResource"
+                },
+                "title": "EventCollection"
+            },
+            "EventResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "stage": {
+                        "type": "string"
+                    },
+                    "schema_version": {
+                        "type": "integer"
+                    },
+                    "summary": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "flags": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "flag": {
+                                    "type": "string"
+                                },
+                                "detail": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "flag",
+                                "detail"
+                            ]
+                        }
+                    },
+                    "actor_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "device_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "site_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "occurred_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "recorded_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "supersedes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "superseded_by": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "payload": {
+                        "type": "array",
+                        "items": {}
+                    }
+                },
+                "required": [
+                    "id",
+                    "type",
+                    "stage",
+                    "schema_version",
+                    "summary",
+                    "status",
+                    "flags",
+                    "actor_id",
+                    "device_id",
+                    "site_id",
+                    "occurred_at",
+                    "recorded_at",
+                    "supersedes",
+                    "payload"
+                ],
+                "title": "EventResource"
             },
             "EventSchemaCollection": {
                 "type": "array",
@@ -4585,6 +5552,191 @@
                     "site"
                 ],
                 "title": "FieldActorResource"
+            },
+            "GenealogyResource": {
+                "type": "object",
+                "properties": {
+                    "root": {
+                        "type": "string"
+                    },
+                    "root_label": {
+                        "type": "string"
+                    },
+                    "view": {
+                        "type": "string",
+                        "enum": [
+                            "full",
+                            "buyer"
+                        ]
+                    },
+                    "traced_origins": {
+                        "type": "integer"
+                    },
+                    "stages": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "stage": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": "string"
+                                },
+                                "nodes": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "code": {
+                                                "type": "string"
+                                            },
+                                            "stage": {
+                                                "type": "string"
+                                            },
+                                            "quantity": {
+                                                "type": "number"
+                                            },
+                                            "unit": {
+                                                "type": "string"
+                                            },
+                                            "title": {
+                                                "type": "string"
+                                            },
+                                            "lines": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "occurred_at": {
+                                                "type": "string"
+                                            },
+                                            "custody_model": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "on_path": {
+                                                "type": "boolean"
+                                            },
+                                            "selected": {
+                                                "type": "boolean"
+                                            },
+                                            "share": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            },
+                                            "group_count": {
+                                                "type": "integer"
+                                            }
+                                        },
+                                        "required": [
+                                            "code",
+                                            "stage",
+                                            "quantity",
+                                            "unit",
+                                            "title",
+                                            "lines",
+                                            "occurred_at",
+                                            "custody_model",
+                                            "on_path",
+                                            "selected",
+                                            "share"
+                                        ]
+                                    }
+                                }
+                            },
+                            "required": [
+                                "stage",
+                                "label",
+                                "nodes"
+                            ]
+                        }
+                    },
+                    "links": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "from": {
+                                    "type": "string"
+                                },
+                                "to": {
+                                    "type": "string"
+                                },
+                                "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                        "merge",
+                                        "split",
+                                        "transform"
+                                    ]
+                                },
+                                "quantity": {
+                                    "type": "number"
+                                }
+                            },
+                            "required": [
+                                "from",
+                                "to",
+                                "kind",
+                                "quantity"
+                            ]
+                        }
+                    },
+                    "detail": {
+                        "type": "object",
+                        "properties": {
+                            "commodity_label": {
+                                "type": "string"
+                            },
+                            "origin": {
+                                "type": "string"
+                            },
+                            "location": {
+                                "type": "string"
+                            },
+                            "producer": {
+                                "type": "string"
+                            },
+                            "inspector": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "share": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "commodity_label",
+                            "origin",
+                            "location",
+                            "producer",
+                            "inspector",
+                            "share"
+                        ]
+                    },
+                    "privacy_note": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "root",
+                    "root_label",
+                    "view",
+                    "traced_origins",
+                    "stages",
+                    "links",
+                    "detail",
+                    "privacy_note"
+                ],
+                "title": "GenealogyResource"
             },
             "HttpStatus": {
                 "type": "integer",
@@ -4961,6 +6113,78 @@
                 ],
                 "title": "StoreDictionaryKeyRequest"
             },
+            "StoreEventRequest": {
+                "type": "object",
+                "description": "An event envelope. The full shape is checked against the published JSON Schemas\n(`/schemas/events/envelope.v1.json` and the payload schema of its type).",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "origin.registered",
+                            "production.recorded",
+                            "harvest.collected",
+                            "lot.received",
+                            "storage.recorded",
+                            "lot.graded",
+                            "crates.packed",
+                            "labels.printed",
+                            "dispatch.sent",
+                            "crate.assigned",
+                            "entry.corrected"
+                        ]
+                    },
+                    "stage": {
+                        "type": "string"
+                    },
+                    "schema_version": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "occurred_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "site_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 64
+                    },
+                    "batch_refs": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "supersedes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uuid"
+                    },
+                    "payload": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "type",
+                    "stage",
+                    "schema_version",
+                    "occurred_at",
+                    "payload"
+                ],
+                "title": "StoreEventRequest"
+            },
             "StoreFactRequest": {
                 "type": "object",
                 "properties": {
@@ -5127,6 +6351,146 @@
                     "suspended"
                 ],
                 "title": "TenantStatus"
+            },
+            "TraceDirection": {
+                "type": "string",
+                "enum": [
+                    "backward",
+                    "forward"
+                ],
+                "title": "TraceDirection"
+            },
+            "TraceEventCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/TraceEventResource"
+                },
+                "title": "TraceEventCollection"
+            },
+            "TraceEventResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "stage": {
+                        "type": "string"
+                    },
+                    "summary": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "batch_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "occurred_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "recorded_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "synced_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "recorded_offline": {
+                        "type": "boolean"
+                    },
+                    "in_progress": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "type",
+                    "stage",
+                    "summary",
+                    "status",
+                    "batch_code",
+                    "occurred_at",
+                    "recorded_at",
+                    "synced_at",
+                    "recorded_offline",
+                    "in_progress"
+                ],
+                "title": "TraceEventResource"
+            },
+            "TraceStepCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/TraceStepResource"
+                },
+                "title": "TraceStepCollection"
+            },
+            "TraceStepResource": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/BatchKind"
+                    },
+                    "stage": {
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "type": "number"
+                    },
+                    "unit": {
+                        "type": "string"
+                    },
+                    "grade": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "origin_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "produced_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "depth": {
+                        "type": "integer",
+                        "description": "Links between the traced batch and this one."
+                    },
+                    "share": {
+                        "type": "number",
+                        "description": "Fraction of the traced batch this batch accounts for (backward) or received (forward), 0 to 1."
+                    }
+                },
+                "required": [
+                    "code",
+                    "kind",
+                    "stage",
+                    "quantity",
+                    "unit",
+                    "grade",
+                    "origin_id",
+                    "produced_at",
+                    "depth",
+                    "share"
+                ],
+                "title": "TraceStepResource"
             },
             "UpdateActorRequest": {
                 "type": "object",

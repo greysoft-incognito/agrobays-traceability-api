@@ -5,6 +5,7 @@ namespace App\Core\Dictionary;
 use App\Core\Dictionary\Enums\FactSubject;
 use App\Core\Dictionary\Models\DictionaryKey;
 use App\Core\Dictionary\Models\Fact;
+use App\Core\Genealogy\Models\Batch;
 use App\Core\Registry\Models\Actor;
 use App\Core\Registry\Models\Origin;
 use Illuminate\Validation\ValidationException;
@@ -19,12 +20,15 @@ class FactRecorder
      */
     public function record(FactSubject $subject, string $subjectId, array $fact, ?int $recordedBy = null, ?string $eventId = null): Fact
     {
-        $definition = DictionaryKey::where('key', $fact['key'])->first();
+        $problem = $this->problem($subject, $fact);
 
-        $this->ensure($definition !== null, 'key', __('Unknown data dictionary key :key.', ['key' => $fact['key']]));
-        $this->ensure($definition->appliesTo($subject->value), 'key', __(':key cannot be recorded on a :subject.', ['key' => $fact['key'], 'subject' => $subject->value]));
-        $this->ensure($definition->accepts($fact['value'] ?? null), 'value', __('The value does not match the :type type of :key.', ['type' => $definition->value_type->value, 'key' => $fact['key']]));
+        if ($problem) {
+            throw ValidationException::withMessages([$problem['field'] => $problem['message']]);
+        }
+
         $this->ensure($this->subjectExists($subject, $subjectId), 'subject_id', __('The :subject does not exist.', ['subject' => $subject->value]));
+
+        $definition = DictionaryKey::where('key', $fact['key'])->first();
 
         return Fact::create([
             'subject_type' => $subject,
@@ -38,12 +42,39 @@ class FactRecorder
         ]);
     }
 
+    /**
+     * Why a fact can't be recorded on this kind of subject, or null when it can.
+     *
+     * @param  array{key: string, value: mixed}  $fact
+     * @return array{field: string, message: string}|null
+     */
+    public function problem(FactSubject $subject, array $fact): ?array
+    {
+        $definition = DictionaryKey::where('key', $fact['key'])->first();
+
+        return match (true) {
+            $definition === null => [
+                'field' => 'key',
+                'message' => __('Unknown data dictionary key :key.', ['key' => $fact['key']]),
+            ],
+            ! $definition->appliesTo($subject->value) => [
+                'field' => 'key',
+                'message' => __(':key cannot be recorded on a :subject.', ['key' => $fact['key'], 'subject' => $subject->value]),
+            ],
+            ! $definition->accepts($fact['value'] ?? null) => [
+                'field' => 'value',
+                'message' => __('The value does not match the :type type of :key.', ['type' => $definition->value_type->value, 'key' => $fact['key']]),
+            ],
+            default => null,
+        };
+    }
+
     protected function subjectExists(FactSubject $subject, string $id): bool
     {
         return match ($subject) {
             FactSubject::ACTOR => Actor::whereKey($id)->exists(),
             FactSubject::ORIGIN => Origin::withoutGlobalScope('geojson')->whereKey($id)->exists(),
-            FactSubject::BATCH => false,
+            FactSubject::BATCH => Batch::whereKey($id)->exists(),
         };
     }
 

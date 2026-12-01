@@ -44,6 +44,14 @@ trait HasTenantMemberships
         return $this->tenants()->whereKey($tenant->id)->exists();
     }
 
+    /**
+     * Whether this member may see actor identities (legal names, phones) in a tenant.
+     */
+    public function seesIdentitiesIn(?Tenant $tenant): bool
+    {
+        return $tenant !== null && (bool) $this->accessLevelIn($tenant)?->seesIdentities();
+    }
+
     public function accessLevelIn(Tenant $tenant): ?AccessLevel
     {
         return $this->withinTenantRoles(

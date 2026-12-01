@@ -17,8 +17,7 @@ class ActorResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $tenant = app(TenantContext::class)->tenant();
-        $seesIdentity = $tenant && $request->user()?->accessLevelIn($tenant)?->seesIdentities();
+        $seesIdentity = (bool) $request->user()?->seesIdentitiesIn(app(TenantContext::class)->tenant());
 
         return [
             'id' => $this->id,
