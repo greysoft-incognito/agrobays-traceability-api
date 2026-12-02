@@ -2214,6 +2214,134 @@
                         "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
+            },
+            "post": {
+                "operationId": "commodities.store",
+                "summary": "Add a commodity the workspace trades",
+                "tags": [
+                    "Commodity"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreCommodityRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`CommodityTypeResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CommodityTypeResource"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/commodities/{commodity}": {
+            "patch": {
+                "operationId": "commodities.update",
+                "summary": "Rename a commodity or change its grades, stages or piece count. The key and unit stay fixed",
+                "tags": [
+                    "Commodity"
+                ],
+                "parameters": [
+                    {
+                        "name": "commodity",
+                        "in": "path",
+                        "required": true,
+                        "description": "The commodity key",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreCommodityRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "`CommodityTypeResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CommodityTypeResource"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
             }
         },
         "/admin/configurations": {
@@ -2666,6 +2794,77 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/data-dictionary/{dictionaryKey}": {
+            "patch": {
+                "operationId": "data-dictionary.update",
+                "summary": "Change how a key is shown on forms. Keys a profile owns are changed by a new profile version",
+                "tags": [
+                    "Dictionary"
+                ],
+                "parameters": [
+                    {
+                        "name": "dictionaryKey",
+                        "in": "path",
+                        "required": true,
+                        "description": "The dictionary key key",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateDictionaryKeyRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "`DictionaryKeyResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/DictionaryKeyResource"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -6586,6 +6785,263 @@
                 }
             }
         },
+        "/admin/usage": {
+            "get": {
+                "operationId": "admin.usage",
+                "summary": "Active field devices per workspace for a `month` (YYYY-MM, default this month), with the\nclosed statement where there is one",
+                "tags": [
+                    "Usage"
+                ],
+                "parameters": [
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `UsageResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UsageCollection"
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "current_page": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "to",
+                                                "from",
+                                                "total",
+                                                "per_page",
+                                                "last_page",
+                                                "current_page"
+                                            ]
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/usage": {
+            "get": {
+                "operationId": "usage.index",
+                "summary": "Closed months, newest first, with the open month's live count under `current`",
+                "tags": [
+                    "Usage"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `UsageResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UsageCollection"
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "current_page": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "to",
+                                                "from",
+                                                "total",
+                                                "per_page",
+                                                "last_page",
+                                                "current_page"
+                                            ]
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "current": {
+                                            "$ref": "#/components/schemas/UsageResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta",
+                                        "status",
+                                        "status_code",
+                                        "message",
+                                        "current"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/admin/users": {
             "get": {
                 "operationId": "users.index",
@@ -7007,7 +7463,8 @@
                                                 "users.create",
                                                 "users.update",
                                                 "users.delete",
-                                                "notifications-temps"
+                                                "notifications-temps",
+                                                "manage-workspaces"
                                             ]
                                         }
                                     },
@@ -7711,6 +8168,611 @@
                     }
                 }
             }
+        },
+        "/admin/commodity-templates": {
+            "get": {
+                "operationId": "admin.commodity-templates",
+                "summary": "Starter commodities a new workspace can be set up with",
+                "tags": [
+                    "Workspace"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `CommodityTemplateResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CommodityTemplateCollection"
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "current_page": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "to",
+                                                "from",
+                                                "total",
+                                                "per_page",
+                                                "last_page",
+                                                "current_page"
+                                            ]
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/workspaces": {
+            "get": {
+                "operationId": "admin.workspaces.index",
+                "summary": "Client workspaces, newest first. Search by name or slug with `search`; filter by `status`",
+                "tags": [
+                    "Workspace"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `WorkspaceResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/WorkspaceCollection"
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "current_page": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "to",
+                                                "from",
+                                                "total",
+                                                "per_page",
+                                                "last_page",
+                                                "current_page"
+                                            ]
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "admin.workspaces.store",
+                "summary": "Set up a client workspace: its starter commodity, profiles and first admin",
+                "tags": [
+                    "Workspace"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreWorkspaceRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`WorkspaceResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/WorkspaceResource"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/admin/workspaces/{workspace}": {
+            "get": {
+                "operationId": "admin.workspaces.show",
+                "tags": [
+                    "Workspace"
+                ],
+                "parameters": [
+                    {
+                        "name": "workspace",
+                        "in": "path",
+                        "required": true,
+                        "description": "The workspace ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`WorkspaceResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/WorkspaceResource"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "admin.workspaces.update",
+                "tags": [
+                    "Workspace"
+                ],
+                "parameters": [
+                    {
+                        "name": "workspace",
+                        "in": "path",
+                        "required": true,
+                        "description": "The workspace ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateWorkspaceRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "`WorkspaceResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/WorkspaceResource"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/admin/workspaces/{workspace}/profiles": {
+            "post": {
+                "operationId": "admin.workspaces.profiles",
+                "summary": "Enable a destination profile in a workspace and add the dictionary keys it reads",
+                "tags": [
+                    "Workspace"
+                ],
+                "parameters": [
+                    {
+                        "name": "workspace",
+                        "in": "path",
+                        "required": true,
+                        "description": "The workspace ID",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "profile": {
+                                        "type": "string"
+                                    },
+                                    "active": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "profile"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "`WorkspaceResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/WorkspaceResource"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/workspace": {
+            "get": {
+                "operationId": "workspace.show",
+                "tags": [
+                    "Workspace"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`WorkspaceResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/WorkspaceResource"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "workspace.update",
+                "summary": "Rename the workspace, pick the profile lots are checked against, or turn the storefront\ncrate lookup on or off. Only platform admins change a workspace's status",
+                "tags": [
+                    "Workspace"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateWorkspaceRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "`WorkspaceResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/WorkspaceResource"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        },
+                                        "status_code": {
+                                            "type": "integer"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "status",
+                                        "status_code",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -8279,6 +9341,37 @@
                     "imported"
                 ],
                 "title": "CaptureMethod"
+            },
+            "CommodityTemplateCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/CommodityTemplateResource"
+                },
+                "title": "CommodityTemplateCollection"
+            },
+            "CommodityTemplateResource": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "unit": {
+                        "type": "string"
+                    },
+                    "dictionary_keys": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "key",
+                    "name",
+                    "unit",
+                    "dictionary_keys"
+                ],
+                "title": "CommodityTemplateResource"
             },
             "CommodityTypeCollection": {
                 "type": "array",
@@ -10479,6 +11572,73 @@
                 ],
                 "title": "StoreAttachmentRequest"
             },
+            "StoreCommodityRequest": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "unit": {
+                        "type": "string",
+                        "description": "Counting unit, such as kg or crate. Fixed once batches use it.",
+                        "maxLength": 16
+                    },
+                    "pieces_per_unit": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 100000
+                    },
+                    "piece_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 32
+                    },
+                    "grades": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "maxLength": 32
+                        },
+                        "maxItems": 20,
+                        "uniqueItems": true
+                    },
+                    "stages": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "origin",
+                                "production",
+                                "harvest",
+                                "aggregation",
+                                "storage",
+                                "processing",
+                                "distribution",
+                                "buyer"
+                            ]
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "key",
+                    "name",
+                    "unit",
+                    "stages"
+                ],
+                "title": "StoreCommodityRequest"
+            },
             "StoreDictionaryKeyRequest": {
                 "type": "object",
                 "properties": {
@@ -10766,6 +11926,82 @@
                     "kind"
                 ],
                 "title": "StoreSiteRequest"
+            },
+            "StoreWorkspaceRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "slug": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                        "maxLength": 64
+                    },
+                    "commodity": {
+                        "type": "string",
+                        "description": "Key from GET /admin/commodity-templates.",
+                        "enum": [
+                            "eggs",
+                            "maize"
+                        ]
+                    },
+                    "profiles": {
+                        "type": "array",
+                        "description": "Profile slugs to enable. The first becomes the active profile.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                    },
+                    "public_lookup": {
+                        "type": "boolean"
+                    },
+                    "admin": {
+                        "type": "object",
+                        "properties": {
+                            "email": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "email",
+                                "maxLength": 255
+                            },
+                            "phone": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 24
+                            },
+                            "firstname": {
+                                "type": "string",
+                                "maxLength": 80
+                            },
+                            "lastname": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 80
+                            }
+                        },
+                        "required": [
+                            "firstname"
+                        ]
+                    }
+                },
+                "required": [
+                    "name",
+                    "slug",
+                    "commodity",
+                    "profiles",
+                    "admin"
+                ],
+                "title": "StoreWorkspaceRequest"
             },
             "SubmissionCollection": {
                 "type": "array",
@@ -11153,6 +12389,122 @@
                 },
                 "title": "UpdateActorRequest"
             },
+            "UpdateDictionaryKeyRequest": {
+                "type": "object",
+                "properties": {
+                    "label": {
+                        "type": "string",
+                        "maxLength": 160
+                    },
+                    "group": {
+                        "type": "string",
+                        "maxLength": 32
+                    },
+                    "unit": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 16
+                    },
+                    "options": {
+                        "type": "array",
+                        "description": "For enum keys. Options can be added, never removed.",
+                        "items": {
+                            "type": "string",
+                            "maxLength": 64
+                        }
+                    },
+                    "help": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    }
+                },
+                "title": "UpdateDictionaryKeyRequest"
+            },
+            "UpdateWorkspaceRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "active_profile": {
+                        "type": "string",
+                        "description": "Must be one of the workspace's enabled profiles."
+                    },
+                    "public_lookup": {
+                        "type": "boolean"
+                    },
+                    "status": {
+                        "description": "Platform admins only. A suspended workspace's members can't open it.",
+                        "$ref": "#/components/schemas/TenantStatus"
+                    }
+                },
+                "title": "UpdateWorkspaceRequest"
+            },
+            "UsageCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/UsageResource"
+                },
+                "title": "UsageCollection"
+            },
+            "UsageResource": {
+                "type": "object",
+                "properties": {
+                    "workspace": {
+                        "$ref": "#/components/schemas/WorkspaceResource"
+                    },
+                    "month": {
+                        "type": "string",
+                        "description": "First day of the month."
+                    },
+                    "active_devices": {
+                        "type": "string"
+                    },
+                    "closed": {
+                        "type": "boolean"
+                    },
+                    "rate": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "currency": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "amount": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "closed_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "month",
+                    "active_devices",
+                    "closed",
+                    "rate",
+                    "currency",
+                    "amount",
+                    "closed_at"
+                ],
+                "title": "UsageResource"
+            },
             "UserCollection": {
                 "type": "array",
                 "items": {
@@ -11504,6 +12856,73 @@
                     "rejected"
                 ],
                 "title": "VerificationStatus"
+            },
+            "WorkspaceCollection": {
+                "type": "array",
+                "items": {
+                    "$ref": "#/components/schemas/WorkspaceResource"
+                },
+                "title": "WorkspaceCollection"
+            },
+            "WorkspaceResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/TenantStatus"
+                    },
+                    "commodity": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Starter commodity template the workspace was set up with."
+                    },
+                    "active_profile": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Slug of the profile lots are checked against by default."
+                    },
+                    "enabled_profiles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "public_lookup": {
+                        "type": "boolean",
+                        "description": "Whether the storefront crate lookup answers for this workspace."
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "slug",
+                    "status",
+                    "commodity",
+                    "active_profile",
+                    "enabled_profiles",
+                    "public_lookup",
+                    "created_at"
+                ],
+                "title": "WorkspaceResource"
             }
         },
         "responses": {

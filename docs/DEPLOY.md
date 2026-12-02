@@ -10,8 +10,8 @@ client whose data must stay in-country.
 | Process | Command | Notes |
 | --- | --- | --- |
 | Web | PHP-FPM behind nginx, document root `public/` | Serves `/api/v1`, `/docs/api`, `/up` |
-| Queue worker | `php artisan queue:work --tries=3 --max-time=3600` | Sends SMS codes and other notifications; later runs sync processing and document generation |
-| Scheduler | `php artisan schedule:run` every minute (cron) | Prunes expired tokens daily and runs `ops:check` hourly (see [RUNBOOK.md](RUNBOOK.md)) |
+| Queue worker | `php artisan queue:work --tries=3 --max-time=3600` | Sends SMS codes and other notifications. Field sync and document generation run in the request |
+| Scheduler | `php artisan schedule:run` every minute (cron) | Prunes expired tokens daily, runs `ops:check` hourly and closes last month's usage on the 1st (see [RUNBOOK.md](RUNBOOK.md)) |
 | Database | PostgreSQL 16+ with PostGIS 3.4+ | Managed service recommended, with point-in-time recovery |
 | Redis (optional) | Cache, queue and session store | Use when running more than one web or worker instance |
 
@@ -100,6 +100,27 @@ Set the SMS channel for field sign-in in the runtime configuration (stored in th
 `configurations` table through laravel-dbconfig): `prefered_sms_channel` is
 `KUDISMS` or `TWILLIO`.
 
+### With Docker
+
+`compose.yaml` runs the same stack from one image: `api` (FrankenPHP on port 8080, set
+`API_PORT` to publish another), `worker`, `scheduler` and `db` (PostGIS 16). Containers log to
+stdout, and the image caches config, routes and events from `.env` each time one starts.
+
+```bash
+cp .env.example .env              # edit as above, plus DB_SUPERUSER_PASSWORD for the postgres superuser
+docker compose run --rm --no-deps api php artisan key:generate --show   # put the value in .env as APP_KEY
+docker compose up -d --build      # the db's first start creates the traceability role and database
+docker compose exec api php artisan migrate --force
+docker compose exec api php artisan profiles:publish
+docker compose exec api php artisan db:seed --force       # first deploy only
+docker compose exec api php artisan db:seed --class=ConfigurationSeeder --force
+```
+
+Compose sets `DB_HOST` and `DB_PORT`. `DB_PASSWORD` becomes the `traceability` role's
+password on the database's first start only. Uploaded files live in the `storage` volume and
+the database in `pgdata`. Later deploys: `docker compose up -d --build`, then the `migrate`,
+`app:sync-roles` and `profiles:publish` steps below through `docker compose exec api`.
+
 ## 5. Web server
 
 Use the standard Laravel nginx config with root `/var/www/traceability-api/public` and
@@ -127,6 +148,7 @@ php artisan down --retry=30
 git fetch origin && git checkout <release-tag-or-main>
 composer install --no-dev --optimize-autoloader --no-interaction
 php artisan migrate --force
+php artisan app:sync-roles
 php artisan profiles:publish
 php artisan config:cache && php artisan route:cache && php artisan event:cache
 php artisan queue:restart
