@@ -55,6 +55,20 @@ class RowLevelSecurityTest extends TestCase
         $this->assertSame('', DB::selectOne("select current_setting('app.tenant_id', true) as tenant")->tenant);
     }
 
+    public function test_a_job_run_inside_a_request_hands_the_tenant_back(): void
+    {
+        [$eggs, $cocoa] = Tenant::factory()->count(2)->create();
+        $this->recordEvent($eggs);
+        $this->tenantContext()->set($eggs);
+
+        dispatch(fn () => cache()->put('events-seen', Event::count()));
+        dispatch(fn () => app(TenantContext::class)->set($cocoa));
+
+        $this->assertSame(0, cache()->get('events-seen'));
+        $this->assertSame($eggs->id, $this->tenantContext()->id());
+        $this->assertSame(1, Event::count());
+    }
+
     public function test_writing_a_row_for_another_tenant_is_rejected(): void
     {
         [$eggs, $cocoa] = Tenant::factory()->count(2)->create();

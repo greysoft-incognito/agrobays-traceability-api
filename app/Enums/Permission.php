@@ -15,6 +15,7 @@ enum Permission: string
     case MANAGE_CONFIGURATION = 'manage-configuration';
     case NOTIFICATIONS_TEMPS = 'notifications-temps';
     case CONTENT_TEMPLATES = 'content-templates';
+    case MANAGE_WORKSPACES = 'manage-workspaces';
 
     case USERS_LIST = 'users.list';
     case USERS_CREATE = 'users.create';

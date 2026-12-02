@@ -3,7 +3,7 @@
 Profile `eu-deforestation`, for commodities placed on or exported from the EU market under
 Regulation (EU) 2023/1115 (EUDR). Generate-only: it issues a due-diligence package
 (`EDD-YYYY-NNNNNN`) that the operator submits with their due-diligence statement in the EU
-Information System. Direct submission is Phase 2.
+Information System, or files it there directly (see [Filing with TRACES](../submissions/eu-traces.md)).
 
 Enable it with `php artisan profiles:enable {workspace} eu-deforestation`. This adds the
 dictionary keys below.

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Workspace;
 use App\Core\Access\AccessAudit;
 use App\Core\Access\Enums\AccessAction;
 use App\Core\Tenancy\Enums\AccessLevel;
+use App\Core\Tenancy\MemberEnroller;
 use App\Core\Tenancy\Models\Tenant;
 use App\Core\Tenancy\TenantContext;
 use App\Enums\HttpStatus;
@@ -16,7 +17,6 @@ use App\Http\Resources\Workspace\MemberResource;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -43,29 +43,11 @@ class MemberController extends Controller
      * Add someone to the workspace by email or phone. A new person gets an account they sign in
      * to with a phone code or a password reset.
      */
-    public function store(StoreMemberRequest $request, AccessAudit $audit)
+    public function store(StoreMemberRequest $request, AccessAudit $audit, MemberEnroller $enroller)
     {
         $data = $request->validated();
-        $tenant = $this->context->tenant();
+        $user = $enroller->enroll($this->context->tenant(), $data, AccessLevel::from($data['access_level']));
 
-        $user = User::query()
-            ->when($data['email'] ?? null, fn ($q, $email) => $q->where('email', $email))
-            ->when(! ($data['email'] ?? null), fn ($q) => $q->where('phone', $data['phone']))
-            ->first();
-
-        if ($user?->isMemberOf($tenant)) {
-            throw ValidationException::withMessages(['email' => __('This person is already a member of this workspace.')]);
-        }
-
-        $user ??= User::create([
-            'firstname' => $data['firstname'],
-            'lastname' => $data['lastname'] ?? null,
-            'email' => $data['email'] ?? null,
-            'phone' => $data['phone'] ?? null,
-            'password' => Str::random(40),
-        ]);
-
-        $user->joinTenant($tenant, AccessLevel::from($data['access_level']));
         $audit->allowed(AccessAction::MEMBER_ADDED, $user->fullname, ['access_level' => $data['access_level']]);
 
         return (new MemberResource($this->member($user)))->respond(HttpStatus::CREATED, __('Member added.'));
