@@ -2304,6 +2304,18 @@
                                         "minimum": 0,
                                         "maximum": 300
                                     },
+                                    "ops_alert_emails": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "ops_alert_phones": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
                                     "group": {
                                         "type": "boolean",
                                         "default": false

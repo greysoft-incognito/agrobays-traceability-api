@@ -3,7 +3,12 @@
 namespace Tests\Feature\Operations;
 
 use App\Core\Tenancy\Enums\AccessLevel;
+use App\Enums\SmsProvider;
+use App\Helpers\Provider;
+use App\Notifications\OperationsAlert;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CapturesChainEvents;
 use Tests\TestCase;
@@ -64,6 +69,40 @@ class OperationsCheckTest extends TestCase
         $this->artisan('ops:check')
             ->expectsOutputToContain("{$tenant->name}: 1 event flagged in the last 24 hours.")
             ->assertFailed();
+    }
+
+    public function test_problems_alert_the_people_on_call_once_a_day(): void
+    {
+        Notification::fake();
+        config(['laravel-dbconfig.disable_cache' => true]);
+        Provider::config(['ops_alert_emails' => 'ops@example.com, obi@example.com', 'ops_alert_phones' => '+2348000000000']);
+        $this->unpublishProfiles();
+
+        $this->artisan('ops:check')->expectsOutputToContain('Alert sent.')->assertFailed();
+        $this->artisan('ops:check')->doesntExpectOutputToContain('Alert sent.')->assertFailed();
+
+        Notification::assertSentOnDemandTimes(OperationsAlert::class, 1);
+        Notification::assertSentOnDemand(OperationsAlert::class, function (OperationsAlert $alert, array $channels, AnonymousNotifiable $notifiable) {
+            return $notifiable->routes['mail'] === ['ops@example.com', 'obi@example.com']
+                && $notifiable->routes[SmsProvider::getChannel()] === ['+2348000000000']
+                && $channels === ['mail', SmsProvider::getChannel()]
+                && str_contains($alert->problems[0], 'is not published');
+        });
+
+        $this->travel(25)->hours();
+        $this->artisan('ops:check')->expectsOutputToContain('Alert sent.')->assertFailed();
+
+        Notification::assertSentOnDemandTimes(OperationsAlert::class, 2);
+    }
+
+    public function test_no_alert_without_recipients(): void
+    {
+        Notification::fake();
+        $this->unpublishProfiles();
+
+        $this->artisan('ops:check')->doesntExpectOutputToContain('Alert sent.')->assertFailed();
+
+        Notification::assertNothingSent();
     }
 
     public function test_health_fails_until_a_profile_is_published(): void
