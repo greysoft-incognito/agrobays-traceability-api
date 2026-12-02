@@ -6,6 +6,7 @@ use App\Profiles\EuDeforestation\Rules\CommodityInScope;
 use App\Profiles\EuDeforestation\Rules\CountryOfProduction;
 use App\Profiles\EuDeforestation\Rules\PlotGeolocation;
 use App\Profiles\EuDeforestation\Rules\ProductionDate;
+use App\Profiles\EuDeforestation\Traces\TracesAdapter;
 use App\Profiles\Rules\ActorVerified;
 use App\Profiles\Rules\FactWithEvidence;
 use App\Profiles\Rules\LinksBalanced;
@@ -14,6 +15,7 @@ use App\Profiles\Rules\ReadsOrigins;
 use App\Trace\Assurance\Contracts\DeclaresDictionaryKeys;
 use App\Trace\Assurance\Contracts\IssuesPackage;
 use App\Trace\Assurance\Contracts\ProfileDefinition;
+use App\Trace\Assurance\Contracts\SubmitsDocuments;
 use App\Trace\Assurance\LineageSnapshot;
 use Carbon\CarbonImmutable;
 
@@ -22,7 +24,7 @@ use Carbon\CarbonImmutable;
  * a due-diligence data package: the plots as GeoJSON plus the statement data, generated for the
  * operator to submit to the EU Information System by hand.
  */
-class EuDeforestationV1 implements DeclaresDictionaryKeys, IssuesPackage, ProfileDefinition
+class EuDeforestationV1 implements DeclaresDictionaryKeys, IssuesPackage, ProfileDefinition, SubmitsDocuments
 {
     use ReadsOrigins;
 
@@ -60,6 +62,11 @@ class EuDeforestationV1 implements DeclaresDictionaryKeys, IssuesPackage, Profil
         'Application dates and simplifications have been amended since 2023. Confirm the obligations in force for the operator, including any simplified declaration for micro and small operators.',
         'Risk assessment and mitigation (Art. 10 and 11) and country benchmarking (Art. 29) are not performed. The package supports them; it does not replace them.',
     ];
+
+    public function submissionPathway(): string
+    {
+        return TracesAdapter::PATHWAY;
+    }
 
     public function slug(): string
     {

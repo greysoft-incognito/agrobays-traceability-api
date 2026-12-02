@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use App\Core\Capture\Schemas\EventSchemaRegistry;
+use App\Core\Tenancy\JobTenancy;
 use App\Core\Tenancy\TenantContext;
 use App\Helpers\Provider;
+use App\Profiles\EuDeforestation\Traces\TracesAdapter;
+use App\Trace\Assurance\SubmissionAdapters;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Queue;
@@ -21,6 +24,13 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(TenantContext::class);
+        $this->app->scoped(JobTenancy::class);
+        $this->app->singleton(SubmissionAdapters::class, function ($app) {
+            $adapters = new SubmissionAdapters;
+            $adapters->register($app->make(TracesAdapter::class));
+
+            return $adapters;
+        });
         $this->app->singleton(EventSchemaRegistry::class, fn () => new EventSchemaRegistry(
             base_path('schemas/events')
         ));
@@ -33,10 +43,9 @@ class AppServiceProvider extends ServiceProvider
     {
         Provider::buildResponseMacros();
 
-        // Queue workers reuse one database session, so every job starts and ends with no tenant.
-        Queue::before(fn () => $this->app->make(TenantContext::class)->clear());
-        Queue::after(fn () => $this->app->make(TenantContext::class)->clear());
-        Queue::failing(fn () => $this->app->make(TenantContext::class)->clear());
+        Queue::before(fn () => $this->app->make(JobTenancy::class)->starting());
+        Queue::after(fn () => $this->app->make(JobTenancy::class)->finished());
+        Queue::failing(fn () => $this->app->make(JobTenancy::class)->finished());
 
         foreach (['actor', 'origin', 'site', 'event'] as $parameter) {
             Route::pattern($parameter, '[0-9a-fA-F-]{36}');

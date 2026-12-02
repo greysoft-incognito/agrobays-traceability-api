@@ -171,6 +171,15 @@ admin's text and images are stored in `content_templates` and read through
 `GET /api/v1/public/templates/{key}` serves the text of templates marked `public`. Email and
 SMS wording stays in `config/messages.php`, edited at `/api/v1/admin/configurations/notifications/templates`.
 
+## Filing with authorities
+
+A profile that implements `SubmitsDocuments` names a filing pathway, and a `SubmissionAdapter`
+registered in `SubmissionAdapters` sends its documents to the authority. Each workspace stores
+its own encrypted credentials per pathway (`submission_credentials`). `DocumentSubmitter` queues
+a filing (`submissions`), the queue sends it once, and `submissions:check` collects the
+authority's reference numbers hourly. EU Deforestation files with TRACES; setup is in
+[docs/submissions/eu-traces.md](docs/submissions/eu-traces.md).
+
 ## Module layout
 
 | Namespace | Holds | May depend on |
