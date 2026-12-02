@@ -67,8 +67,6 @@ Copy `.env.example` to `.env` on the server and set at least:
 | `TEMPLATES_DISK` | Disk for admin-uploaded template images such as the certificate logo; defaults to `FILESYSTEM_DISK` |
 | `KUDISMS_API_KEY`, `KUDISMS_SENDER_ID` (or `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`) | SMS for field sign-in codes |
 
-Leave `PAYSTACK_*` and Stripe keys unset. Payments are out of scope and not routed.
-
 > **Never change `APP_KEY` after go-live without a migration plan.** Actor identities
 > (legal names, phones, ID documents) are encrypted with it, and actor phone lookups use
 > an HMAC keyed by it. A new key makes existing identities unreadable. To rotate, put the
