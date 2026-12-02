@@ -24,13 +24,10 @@
         "opis/json-schema": "^2.6",
         "predis/predis": "^2.3",
         "spatie/laravel-permission": "^6.16",
-        "stripe/stripe-php": "^22.0",
         "toneflix/kudisms-notification": "^2.0",
         "toneflix/laravel-dbconfig": "^2.0",
         "toneflix/laravel-fileable": "^3.0",
-        "toneflix/laravel-pay-pocket": "^4.0",
         "toneflix/laravel-resource-modifier": "^2.0",
-        "toneflix/paystack-php": "^1.0",
         "valorin/random": "^1.0"
     },
     "require-dev": {

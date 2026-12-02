@@ -13,26 +13,21 @@ use Illuminate\Database\Eloquent\Casts\AsCollection;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 use Toneflix\LaravelFileable\Traits\Fileable;
-use Toneflix\LaravelPayPocket\Interfaces\WalletOperations;
-use Toneflix\LaravelPayPocket\Traits\ManagesWallet;
 use Valorin\Random\Random;
 
 #[ScopedBy([NotDeletingUserScope::class])]
-class User extends Authenticatable implements WalletOperations
+class User extends Authenticatable
 {
     use Fileable;
     use HasApiTokens;
     use HasFactory;
     use HasRoles;
     use HasTenantMemberships;
-    use ManagesWallet;
     use ModelCanExtend;
     use Notifiable;
 
@@ -205,14 +200,6 @@ class User extends Authenticatable implements WalletOperations
     }
 
     /**
-     * Get all of the transactions for the User
-     */
-    public function transactions(): HasMany
-    {
-        return $this->hasMany(Transaction::class);
-    }
-
-    /**
      * Get the user's fullname.
      *
      * @return string
@@ -225,13 +212,5 @@ class User extends Authenticatable implements WalletOperations
                 ? json_encode($value, JSON_FORCE_OBJECT)
                 : $value,
         );
-    }
-
-    /**
-     * Get temporary User
-     */
-    public function temp(): BelongsTo
-    {
-        return $this->belongsTo(TempUser::class, 'email', 'email');
     }
 }

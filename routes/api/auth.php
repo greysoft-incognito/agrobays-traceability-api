@@ -8,6 +8,9 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailPhoneController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('auth/register/status', [RegisteredUserController::class, 'status'])
+    ->name('register.status');
+
 Route::middleware('guest')->prefix('auth')->group(function () {
     Route::post('register', [RegisteredUserController::class, 'store'])
         ->middleware(['throttle:auth-attempts'])
