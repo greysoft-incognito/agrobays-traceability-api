@@ -2432,13 +2432,13 @@
                                         "minimum": 0,
                                         "maximum": 300
                                     },
-                                    "billing_device_rate": {
+                                    "ops_alert_emails": {
                                         "type": [
-                                            "number",
+                                            "string",
                                             "null"
                                         ]
                                     },
-                                    "billing_currency": {
+                                    "ops_alert_phones": {
                                         "type": [
                                             "string",
                                             "null"
@@ -9456,7 +9456,10 @@
                         ]
                     },
                     "evidence_id": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "recorded_by": {
                         "type": [
@@ -10425,7 +10428,10 @@
                         "type": "boolean"
                     },
                     "allowed": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
