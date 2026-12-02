@@ -6,6 +6,7 @@ use App\Core\Capture\Models\Event;
 use App\Core\Tenancy\Models\Tenant;
 use App\Core\Tenancy\TenantContext;
 use App\Profiles\ProfileCatalog;
+use App\Support\Operations\OperationsAlerts;
 use App\Trace\Assurance\ProfilePublisher;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -17,9 +18,9 @@ class CheckOperations extends Command
 
     protected $signature = 'ops:check';
 
-    protected $description = 'Report failed or stuck jobs, unpublished profiles and events flagged in the last 24 hours';
+    protected $description = 'Report failed or stuck jobs, unpublished profiles and events flagged in the last 24 hours, and alert the people on call';
 
-    public function handle(TenantContext $context, ProfileCatalog $catalog, ProfilePublisher $publisher): int
+    public function handle(TenantContext $context, ProfileCatalog $catalog, ProfilePublisher $publisher, OperationsAlerts $alerts): int
     {
         $problems = [];
 
@@ -53,6 +54,10 @@ class CheckOperations extends Command
         foreach ($problems as $problem) {
             $this->warn($problem);
             Log::warning("ops:check {$problem}");
+        }
+
+        if ($alerts->report($problems)) {
+            $this->info(__('Alert sent.'));
         }
 
         if (! $problems) {

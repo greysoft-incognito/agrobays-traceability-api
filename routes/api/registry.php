@@ -27,5 +27,8 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () use ($managers,
         Route::apiResource('sites', SiteController::class)->only(['store']);
         Route::apiResource('origins', OriginController::class)->only(['store']);
         Route::post('data-dictionary', [DictionaryController::class, 'store'])->name('data-dictionary.store');
+        Route::patch('data-dictionary/{dictionaryKey:key}', [DictionaryController::class, 'update'])->where('dictionaryKey', '[a-z][a-z0-9_.]{1,63}')->name('data-dictionary.update');
+        Route::post('commodities', [CommodityController::class, 'store'])->name('commodities.store');
+        Route::patch('commodities/{commodity:key}', [CommodityController::class, 'update'])->where('commodity', '[a-z][a-z0-9_-]{0,31}')->name('commodities.update');
     });
 });

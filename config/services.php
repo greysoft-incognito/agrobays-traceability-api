@@ -31,4 +31,12 @@ return [
         ],
     ],
 
+    'traces' => [
+        // Override the EUDR web service URLs, e.g. to point acceptance at a local mock.
+        'endpoints' => array_filter([
+            'acceptance' => env('TRACES_ACCEPTANCE_URL'),
+            'production' => env('TRACES_PRODUCTION_URL'),
+        ]),
+    ],
+
 ];

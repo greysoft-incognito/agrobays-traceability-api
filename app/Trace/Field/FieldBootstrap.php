@@ -46,7 +46,7 @@ class FieldBootstrap
             'actor' => $userId ? Actor::with(['site', 'user'])->where('user_id', $userId)->first() : null,
             'commodity' => $this->commodity($tenant),
             'dictionary' => DictionaryKey::query()->orderBy('key')->limit(self::MAX_DICTIONARY)->get()
-                ->map(fn (DictionaryKey $key) => ['key' => $key->key, 'label' => $key->label, 'group' => $key->group])
+                ->map(fn (DictionaryKey $key) => $this->dictionaryKey($key))
                 ->all(),
             'origins' => $this->origins($since, $showsIdentities),
             'batches' => $batches->map(fn (Batch $batch) => $this->batch($batch))->values()->all(),
@@ -57,6 +57,23 @@ class FieldBootstrap
                 ->map(fn (DeviceCodeRange $range) => ['prefix' => $range->prefix, 'from' => $range->first, 'to' => $range->last, 'width' => $range->width])
                 ->all(),
             'cursor' => $cursor->toIso8601String(),
+        ];
+    }
+
+    /**
+     * A dictionary key with what the field app needs to draw its input.
+     */
+    protected function dictionaryKey(DictionaryKey $key): array
+    {
+        return [
+            'key' => $key->key,
+            'label' => $key->label,
+            'group' => $key->group,
+            'value_type' => $key->value_type->value,
+            'unit' => $key->unit,
+            'options' => $key->options->values()->all(),
+            'subjects' => $key->subjects->values()->all(),
+            'help' => $key->help,
         ];
     }
 
