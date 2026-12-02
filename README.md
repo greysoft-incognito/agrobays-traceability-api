@@ -78,6 +78,13 @@ Two more settings bound the load one request can put on the server. `query_timeo
 console commands and queued jobs run without it. `field_download_limit` (default 500)
 caps the origins and the batches one field bootstrap returns.
 
+Platform admins with `manage-workspaces` onboard a client with `POST /admin/workspaces`: the
+tenant, a starter commodity from `config/commodity-templates.php` (`eggs`, `maize`) with its
+dictionary keys, the profiles to enable (the first is active) and the first client admin, in
+one transaction. Client admins change their own workspace through `PATCH /workspace`; managers
+add and edit commodities and tenant-owned dictionary keys. Keys a profile owns change only with
+a new profile version.
+
 ## Events and genealogy
 
 `POST /api/v1/events` validates an envelope against the published schemas, stores it once
