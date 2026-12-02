@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2c61dd0914661d72fc6821fb63a71384",
+    "content-hash": "73e3d8daefc125ea51dd5445009b9737",
     "packages": [
         {
             "name": "arokettu/random-polyfill",
@@ -5342,68 +5342,6 @@
             "time": "2026-03-17T22:46:46+00:00"
         },
         {
-            "name": "stripe/stripe-php",
-            "version": "v22.1.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/stripe/stripe-php.git",
-                "reference": "24ffd4c5708bdd490362baedb1df8efe4bf76484"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/stripe/stripe-php/zipball/24ffd4c5708bdd490362baedb1df8efe4bf76484",
-                "reference": "24ffd4c5708bdd490362baedb1df8efe4bf76484",
-                "shasum": ""
-            },
-            "require": {
-                "ext-curl": "*",
-                "ext-json": "*",
-                "ext-mbstring": "*",
-                "php": ">=7.4.0"
-            },
-            "require-dev": {
-                "friendsofphp/php-cs-fixer": "3.94.0",
-                "phpstan/phpstan": "^1.2",
-                "phpunit/phpunit": "^8.0 || ^9.0"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-master": "2.0-dev"
-                }
-            },
-            "autoload": {
-                "files": [
-                    "lib/version_check.php"
-                ],
-                "psr-4": {
-                    "Stripe\\": "lib/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Stripe and contributors",
-                    "homepage": "https://github.com/stripe/stripe-php/contributors"
-                }
-            ],
-            "description": "Stripe PHP Library",
-            "homepage": "https://stripe.com/",
-            "keywords": [
-                "api",
-                "payment processing",
-                "stripe"
-            ],
-            "support": {
-                "issues": "https://github.com/stripe/stripe-php/issues",
-                "source": "https://github.com/stripe/stripe-php/tree/v22.1.0"
-            },
-            "time": "2026-10-29T19:51:41+00:00"
-        },
-        {
             "name": "symfony/clock",
             "version": "v7.4.21",
             "source": {
@@ -8449,91 +8387,6 @@
             "time": "2026-10-26T01:47:26+00:00"
         },
         {
-            "name": "toneflix/laravel-pay-pocket",
-            "version": "4.0.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/toneflix/laravel-pay-pocket.git",
-                "reference": "7adb7ac32ea0ff69edaf405b345dcaa28dccd87d"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/toneflix/laravel-pay-pocket/zipball/7adb7ac32ea0ff69edaf405b345dcaa28dccd87d",
-                "reference": "7adb7ac32ea0ff69edaf405b345dcaa28dccd87d",
-                "shasum": ""
-            },
-            "require": {
-                "illuminate/contracts": "^12.0|^13.0",
-                "php": "^8.3|^8.4",
-                "spatie/laravel-package-tools": "^1.14.0"
-            },
-            "require-dev": {
-                "imanghafoori/php-imports-analyzer": "1.0.*",
-                "larastan/larastan": "^3.0",
-                "laravel/pint": "^1.0",
-                "nunomaduro/collision": "^8.6",
-                "orchestra/testbench": "^10.11|^11.1",
-                "pestphp/pest": "^4.4",
-                "pestphp/pest-plugin-arch": "^4.0",
-                "pestphp/pest-plugin-laravel": "^4.1",
-                "phpstan/extension-installer": "^1.1",
-                "phpstan/phpstan-deprecation-rules": "^2.0",
-                "phpstan/phpstan-phpunit": "^2.0",
-                "spatie/laravel-ray": "^1.26"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "aliases": {
-                        "LaravelPayPocket": "Toneflix\\LaravelPayPocket\\Facades\\LaravelPayPocket"
-                    },
-                    "providers": [
-                        "Toneflix\\LaravelPayPocket\\LaravelPayPocketServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Toneflix\\LaravelPayPocket\\": "src/",
-                    "Toneflix\\LaravelPayPocket\\Database\\Factories\\": "database/factories/",
-                    "Toneflix\\LaravelPayPocket\\Tests\\Database\\Factories\\": "tests/database/factories"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Hamed Panjeh",
-                    "email": "panjeh@gmail.com",
-                    "role": "Developer"
-                },
-                {
-                    "name": "Legacy",
-                    "email": "legacy@toneflix.com.ng",
-                    "homepage": "https://legacy.toneflix.com.ng",
-                    "role": "Developer"
-                }
-            ],
-            "description": "A multi-wallet Laravel package with comprehensive logging and payments capabilities.",
-            "homepage": "https://github.com/toneflix/laravel-pay-pocket",
-            "keywords": [
-                "3m1n3nc3",
-                "Hamed Panjeh",
-                "laravel",
-                "laravel 12",
-                "laravel 13",
-                "laravel-pay-pocket",
-                "legacy",
-                "wallet"
-            ],
-            "support": {
-                "source": "https://github.com/toneflix/laravel-pay-pocket/tree/4.0.0"
-            },
-            "time": "2026-10-17T16:56:31+00:00"
-        },
-        {
             "name": "toneflix/laravel-resource-modifier",
             "version": "2.0.0",
             "source": {
@@ -8605,62 +8458,6 @@
                 "source": "https://github.com/toneflix/laravel-resource-modifier/tree/2.0.0"
             },
             "time": "2026-10-17T16:56:31+00:00"
-        },
-        {
-            "name": "toneflix/paystack-php",
-            "version": "1.0.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/toneflix/paystack-php.git",
-                "reference": "89f87e2424709156ff711390da4330f15d4b6cb2"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/toneflix/paystack-php/zipball/89f87e2424709156ff711390da4330f15d4b6cb2",
-                "reference": "89f87e2424709156ff711390da4330f15d4b6cb2",
-                "shasum": ""
-            },
-            "require": {
-                "ext-curl": "*",
-                "ext-json": "*",
-                "php": "^8.3|^8.4"
-            },
-            "require-dev": {
-                "friendsofphp/php-cs-fixer": "^3.75",
-                "phpunit/phpunit": "^11.5"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Toneflix\\Paystack\\": "src"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Legacy",
-                    "email": "code@toneflix.com.ng",
-                    "role": "Developer"
-                }
-            ],
-            "description": "A modern, dependency-light PHP client for the Paystack API.",
-            "homepage": "https://github.com/toneflix/paystack-php",
-            "keywords": [
-                "api",
-                "payments",
-                "paystack",
-                "php",
-                "sdk",
-                "toneflix"
-            ],
-            "support": {
-                "issues": "https://github.com/toneflix/paystack-php/issues",
-                "source": "https://github.com/toneflix/paystack-php/tree/1.0.0"
-            },
-            "time": "2026-10-24T06:40:33+00:00"
         },
         {
             "name": "twilio/sdk",

@@ -54,9 +54,7 @@ class MakePolicies extends Command
         $defaultExcludes = [
             'User',
             'File',
-            'TempUser',
             'Category',
-            'Transaction',
             'Configuration',
             'NotableAction',
             'PasswordCodeResets',
