@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 class FactRecorder
 {
     /**
-     * @param  array{key: string, value: mixed, unit?: ?string, evidence_file_id?: ?int}  $fact
+     * @param  array{key: string, value: mixed, unit?: ?string, evidence_id?: ?string}  $fact
      */
     public function record(FactSubject $subject, string $subjectId, array $fact, ?int $recordedBy = null, ?string $eventId = null): Fact
     {
@@ -37,7 +37,7 @@ class FactRecorder
             'key' => $definition->key,
             'value' => $fact['value'],
             'unit' => $fact['unit'] ?? $definition->unit,
-            'evidence_file_id' => $fact['evidence_file_id'] ?? null,
+            'evidence_id' => $fact['evidence_id'] ?? null,
             'recorded_by' => $recordedBy,
             'event_id' => $eventId,
         ]);

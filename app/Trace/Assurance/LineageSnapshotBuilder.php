@@ -282,7 +282,7 @@ class LineageSnapshotBuilder
                 'key' => $fact->key,
                 'value' => $fact->value,
                 'unit' => $fact->unit,
-                'evidence' => $fact->evidence_file_id !== null,
+                'evidence' => $fact->evidence_id !== null,
                 'recorded_at' => $fact->recorded_at->toIso8601String(),
             ])
             ->sortBy(fn (array $fact) => [$fact['subject'], $fact['ref'], $fact['key']])
