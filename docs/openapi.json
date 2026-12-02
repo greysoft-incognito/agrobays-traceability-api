@@ -2444,6 +2444,18 @@
                                             "null"
                                         ]
                                     },
+                                    "billing_device_rate": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "billing_currency": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
                                     "group": {
                                         "type": "boolean",
                                         "default": false
