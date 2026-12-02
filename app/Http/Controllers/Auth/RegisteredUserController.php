@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Auth;
 use App\Enums\HttpStatus;
 use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Auth\InviteLookupResource;
 use App\Http\Resources\RegistrationStatusResource;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\Auth\SignupGate;
 use Carbon\Carbon;
 use DeviceDetector\DeviceDetector;
 use Illuminate\Auth\Events\Registered;
@@ -16,7 +18,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class RegisteredUserController extends Controller
 {
@@ -25,24 +26,30 @@ class RegisteredUserController extends Controller
      *
      * @unauthenticated
      */
-    public function status(): RegistrationStatusResource
+    public function status(SignupGate $gate): RegistrationStatusResource
     {
-        return new RegistrationStatusResource(['open' => (bool) Provider::config('registration_open', false)]);
+        return new RegistrationStatusResource(['open' => $gate->isOpen()]);
     }
 
     /**
-     * Handle an incoming registration request.
+     * Check an invite code or emailed link before signing up with it. Works while sign-ups are closed.
      *
+     * @unauthenticated
+     */
+    public function invite(string $code, SignupGate $gate): InviteLookupResource
+    {
+        return new InviteLookupResource($gate->invite($code));
+    }
+
+    /**
+     * Create an account. While sign-ups are closed, only people holding an `invite` code may.
      *
      * @throws ValidationException
      */
-    public function store(Request $request)
+    public function store(Request $request, SignupGate $gate)
     {
-        if (! Provider::config('registration_open', false)) {
-            throw new AccessDeniedHttpException(__('Sign-ups are closed. Ask a workspace admin to add you.'));
-        }
-
         $this->validate($request, [
+            'invite' => ['nullable', 'string', 'max:64'],
             'name' => ['required_without:firstname', 'string', 'max:255'],
             'email' => ['required_without:phone', 'string', 'email', 'max:255', 'unique:users,email'],
             'phone' => 'required_without:email|string|max:255|unique:users,phone',
@@ -56,7 +63,17 @@ class RegisteredUserController extends Controller
             'phone' => 'Phone Number',
         ]);
 
-        $user = $this->createUser($request);
+        $invite = $gate->admit($request->input('invite'), $request->input('email'));
+
+        $user = DB::transaction(function () use ($request, $gate, $invite) {
+            $user = $this->createUser($request);
+
+            if ($invite) {
+                $gate->redeem($invite, $user);
+            }
+
+            return $user;
+        });
 
         return $this->setUserData($request, $user);
     }

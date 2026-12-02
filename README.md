@@ -71,7 +71,10 @@ pooling. Access levels (`producer`, `client_admin`, `buyer_auditor`,
 `operator`) are spatie roles scoped to the tenant in teams mode. Platform admin roles live
 in the Agrobays workspace (`Tenant::platform()`). Self sign-up through `/auth/register` is off unless a platform
 admin turns on the `registration_open` setting (`/admin/configurations`); workspace admins add
-members either way.
+members either way. Platform admins can also invite people while it is off (`/admin/invites`): by
+email, or with codes that admit a set number of people until they expire. An invite may place the
+person in a workspace at a given access level. `App\Services\Auth\SignupGate` decides who may sign up.
+The invite email is the `signup_invite` message.
 
 Two more settings bound the load one request can put on the server. `query_timeout`
 (default 30 seconds, 0 for none) sets Postgres `statement_timeout` for each API request;

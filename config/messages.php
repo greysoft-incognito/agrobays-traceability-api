@@ -78,6 +78,22 @@ return [
             'sms' => 'Hello :firstname, your :app_name account is verified. Welcome aboard.',
         ],
 
+        'signup_invite' => [
+            'label' => 'Sign-up invite',
+            'channels' => ['mail'],
+            'args' => ['email', 'inviter', 'workspace', 'link', 'code', 'expires', 'app_name', 'app_url'],
+            'subject' => 'You are invited to join :workspace on :app_name',
+            'body' => <<<'MD'
+                Hello,
+
+                :inviter invited you to create an account on **:app_name** and join :workspace.
+
+                [Create your account](:link)
+
+                Sign up with :email. The invite expires on :expires and works once.
+                MD,
+        ],
+
         'send_report' => [
             'label' => 'Export ready',
             'channels' => ['mail'],
