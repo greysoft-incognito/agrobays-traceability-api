@@ -17,6 +17,7 @@ enum AccessAction: string
     case VALIDATION_RUN = 'validation.run';
     case DOCUMENT_ISSUED = 'document.issued';
     case DOCUMENT_DOWNLOADED = 'document.downloaded';
+    case ATTACHMENT_READ = 'attachment.read';
 
     /**
      * A sentence fragment that follows the viewer's name, e.g. "read genealogy of AB-0001".
@@ -36,6 +37,9 @@ enum AccessAction: string
             self::VALIDATION_RUN => __('checked :subject against its profile', ['subject' => $subject]),
             self::DOCUMENT_ISSUED => __('generated :subject', ['subject' => $subject]),
             self::DOCUMENT_DOWNLOADED => __('downloaded :subject', ['subject' => $subject]),
+            self::ATTACHMENT_READ => $denied
+                ? __('asked for attachment :subject', ['subject' => $subject])
+                : __('opened attachment :subject', ['subject' => $subject]),
         };
     }
 }
