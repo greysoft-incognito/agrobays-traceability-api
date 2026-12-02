@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Enums\SmsProvider;
 use App\Helpers\Provider;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -29,7 +30,10 @@ class AccountVerified extends Notification
      */
     public function via(object $notifiable): array
     {
-        return [...Provider::config('prefered_notification_channels', ['mail', 'sms']), 'database'];
+        $channels = collect(Provider::config('prefered_notification_channels', ['mail', 'sms']))
+            ->map(fn (string $channel) => $channel === 'sms' ? SmsProvider::getChannel() : $channel);
+
+        return [...$channels, 'database'];
     }
 
     /**
@@ -59,7 +63,7 @@ class AccountVerified extends Notification
     public function toArray(object $notifiable): array
     {
         $message = Provider::messageParser(
-            'send_verified:sms',
+            'send_verified',
             $notifiable,
             [
                 'type' => $this->type,
@@ -71,7 +75,7 @@ class AccountVerified extends Notification
 
         return [
             'title' => $message->subject,
-            'message' => $message->toPlain(),
+            'message' => $message->toSms(),
             'important' => false,
         ];
     }
@@ -86,7 +90,7 @@ class AccountVerified extends Notification
         $n ??= $n->user ?? $n;
 
         $message = Provider::messageParser(
-            'send_verified:sms',
+            'send_verified',
             $n,
             [
                 'type' => $this->type,
@@ -96,7 +100,7 @@ class AccountVerified extends Notification
             ]
         );
 
-        return SmsProvider::getMessage($message->toPlain());
+        return SmsProvider::getMessage($message->toSms());
     }
 
     public function toTwilio($n): TwilioSmsMessage
