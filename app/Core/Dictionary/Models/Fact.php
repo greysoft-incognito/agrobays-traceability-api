@@ -34,7 +34,7 @@ class Fact extends Model
         'key',
         'value',
         'unit',
-        'evidence_file_id',
+        'evidence_id',
         'recorded_by',
         'event_id',
     ];

@@ -63,10 +63,9 @@ Copy `.env.example` to `.env` on the server and set at least:
 | `QUEUE_CONNECTION` | `database` or `redis` |
 | `CACHE_STORE`, `SESSION_DRIVER` | `database` or `redis` |
 | `MAIL_*` | A real mailer for email codes and password resets |
+| `ATTACHMENTS_DISK` | Disk for evidence photos and documents. `local` keeps them under `storage/app/tenants`; with several servers, use a private `s3` disk (`AWS_*`) |
 | `SANCTUM_STATEFUL_DOMAINS` | The web app's domain, if it uses cookie auth |
 | `KUDISMS_API_KEY`, `KUDISMS_SENDER_ID` (or `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`) | SMS for field sign-in codes |
-
-Leave `PAYSTACK_*` and Stripe keys unset. Payments are out of scope and not routed.
 
 > **Never change `APP_KEY` after go-live without a migration plan.** Actor identities
 > (legal names, phones, ID documents) are encrypted with it, and actor phone lookups use

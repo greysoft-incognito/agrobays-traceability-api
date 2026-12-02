@@ -4,7 +4,7 @@ Day-to-day checks and fixes for a running install. Setup and deploys are in [DEP
 
 ## Hourly check
 
-The scheduler runs `php artisan ops:check` every hour. It logs a warning for each problem it finds and exits non-zero, so the log or cron mailer can alert on it. Run it by hand after any fix.
+The scheduler runs `php artisan ops:check` every hour. It logs a warning for each problem it finds, exits non-zero, and emails and texts the people listed in the `ops_alert_emails` and `ops_alert_phones` settings (web app Settings → Operations). The same problems are re-sent once a day until they clear; a new problem is sent at once. Run it by hand after any fix.
 
 | Warning | What to do |
 | --- | --- |

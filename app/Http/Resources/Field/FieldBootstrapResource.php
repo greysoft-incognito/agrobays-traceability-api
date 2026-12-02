@@ -24,7 +24,7 @@ class FieldBootstrapResource extends ApiResource
             'actor' => $data['actor'] ? new FieldActorResource($data['actor']) : null,
             /** @var array{key: string, name: string, unit: string, pieces_per_unit: int|null, piece_name: string|null, grades: array<int, string>}|null */
             'commodity' => $data['commodity'],
-            /** @var array<int, array{key: string, label: string, group: string}> */
+            /** @var array<int, array{key: string, label: string, group: string, value_type: 'string'|'number'|'integer'|'boolean'|'date'|'enum'|'file', unit: string|null, options: array<int, string>, subjects: array<int, string>, help: string|null}> */
             'dictionary' => $data['dictionary'],
             /** @var array<int, array{id: string, code: string, name: string, actor_name: string|null, kind: 'point'|'polygon'|'facility', geometry: array<int, array{latitude: float, longitude: float, accuracy: float|null}>, accuracy_m: float|null, area_ha: float|null, facts: array<string, mixed>}> */
             'origins' => $data['origins'],
