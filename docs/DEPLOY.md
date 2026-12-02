@@ -65,6 +65,7 @@ Copy `.env.example` to `.env` on the server and set at least:
 | `MAIL_*` | A real mailer for email codes and password resets |
 | `ATTACHMENTS_DISK` | Disk for evidence photos and documents. `local` keeps them under `storage/app/tenants`; with several servers, use a private `s3` disk (`AWS_*`) |
 | `SANCTUM_STATEFUL_DOMAINS` | The web app's domain, if it uses cookie auth |
+| `TEMPLATES_DISK` | Disk for admin-uploaded template images such as the certificate logo; defaults to `FILESYSTEM_DISK` |
 | `KUDISMS_API_KEY`, `KUDISMS_SENDER_ID` (or `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`) | SMS for field sign-in codes |
 
 > **Never change `APP_KEY` after go-live without a migration plan.** Actor identities
@@ -148,6 +149,7 @@ php artisan down --retry=30
 git fetch origin && git checkout <release-tag-or-main>
 composer install --no-dev --optimize-autoloader --no-interaction
 php artisan migrate --force
+php artisan app:sync-roles
 php artisan profiles:publish
 php artisan config:cache && php artisan route:cache && php artisan event:cache
 php artisan queue:restart

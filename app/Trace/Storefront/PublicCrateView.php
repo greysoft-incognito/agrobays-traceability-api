@@ -8,6 +8,7 @@ use App\Core\Genealogy\Enums\BatchKind;
 use App\Core\Genealogy\Models\Batch;
 use App\Core\Registry\Models\Origin;
 use App\Core\Registry\Models\Site;
+use App\Support\Templates\ContentTemplates;
 use App\Trace\Genealogy\GenealogyQuery;
 use App\Trace\Genealogy\TraceDirection;
 use App\Trace\Genealogy\TraceStep;
@@ -23,7 +24,7 @@ class PublicCrateView
 
     protected const DATE = 'ddd D MMM';
 
-    public function __construct(protected GenealogyQuery $query) {}
+    public function __construct(protected GenealogyQuery $query, protected ContentTemplates $templates) {}
 
     public function build(Batch $crate): array
     {
@@ -40,9 +41,7 @@ class PublicCrateView
             'traced' => $origin !== null,
             'facts' => $this->facts($crate, $main, $origin, $named, $harvests->pluck('batch.origin_id')->unique()->count()),
             'journey' => $this->journey($crate, $byKind),
-            'privacy_note' => $named
-                ? __("The farm's name is shown because the farm agreed to it. Personal details of farmers and buyers are never shown here.")
-                : __('Farms are shown by pseudonym. Personal details of farmers and buyers are never shown here.'),
+            'privacy_note' => $this->templates->get('crate_page')->text($named ? 'privacy_named' : 'privacy_pseudonymous'),
         ];
     }
 
