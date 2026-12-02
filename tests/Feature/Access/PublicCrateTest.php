@@ -9,6 +9,7 @@ use App\Core\Registry\Models\Origin;
 use App\Core\Tenancy\Enums\AccessLevel;
 use App\Core\Tenancy\Enums\TenantStatus;
 use App\Core\Tenancy\Models\Tenant;
+use App\Support\Templates\ContentTemplates;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CapturesChainEvents;
 use Tests\TestCase;
@@ -70,6 +71,15 @@ class PublicCrateTest extends TestCase
 
         $this->assertSame('Danjuma Layers Farm', collect($response->json('data.facts'))->firstWhere('label', 'Farm')['value']);
         $this->assertStringContainsString('agreed', $response->json('data.privacy_note'));
+    }
+
+    public function test_the_privacy_note_follows_the_admins_wording(): void
+    {
+        app(ContentTemplates::class)->saveText('crate_page', ['privacy_pseudonymous' => 'No names on :app_name.'], null);
+
+        $this->getJson('/api/v1/public/crates/AB-0001')
+            ->assertOk()
+            ->assertJsonPath('data.privacy_note', 'No names on '.config('app.name').'.');
     }
 
     public function test_a_code_printed_by_two_workspaces_needs_the_workspace(): void
