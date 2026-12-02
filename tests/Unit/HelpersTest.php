@@ -35,6 +35,8 @@ class HelpersTest extends TestCase
             ]
         );
 
-        $this->assertCount(count($message->lines) - 1, config('messages.send_code::verify')['lines']);
+        $this->assertCount(5, $message->lines);
+        $this->assertSame('Verify account', $message->lines[3]['title']);
+        $this->assertStringContainsString('111111', $message->lines[2]);
     }
 }

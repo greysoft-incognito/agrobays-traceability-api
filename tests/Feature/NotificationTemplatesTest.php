@@ -4,90 +4,113 @@ namespace Tests\Feature;
 
 use App\Helpers\Provider;
 use App\Models\User;
+use App\Notifications\SendCode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Messages\MailMessage;
 use Tests\TestCase;
+use Toneflix\KudiSmsNotification\KudiSmsMessage;
 
 class NotificationTemplatesTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_can_list_notification_templates(): void
+    protected User $admin;
+
+    protected function setUp(): void
     {
-        $admin = User::factory()->unverified()->create();
+        parent::setUp();
 
+        $this->admin = User::factory()->unverified()->create();
         $this->artisan('app:sync-roles');
-        $this->grantPlatformRoles($admin);
-
-        $response = $this->actingAs($admin)->get('/api/v1/admin/configurations/notifications/templates');
-
-        $response->assertOk();
-        $response->assertJsonIsArray('data');
+        $this->grantPlatformRoles($this->admin);
     }
 
-    public function test_a_saved_template_is_listed_with_the_defaults_and_resets(): void
+    public function test_every_message_is_listed_with_its_channels_and_defaults(): void
     {
-        $admin = User::factory()->unverified()->create();
+        $listed = collect($this->asAdmin()->getJson('/api/v1/admin/configurations/notifications/templates')->assertOk()->json('data'))->keyBy('key');
 
-        $this->artisan('app:sync-roles');
-        $this->grantPlatformRoles($admin);
+        $this->assertEqualsCanonicalizing(array_keys(config('messages.templates')), $listed->keys()->all());
 
-        $count = count($this->actingAs($admin->fresh())->getJson('/api/v1/admin/configurations/notifications/templates')->json('data'));
+        $phone = $listed['send_code::verify-phone'];
+        $this->assertSame(['sms'], $phone['channels']);
+        $this->assertNull($phone['subject']);
+        $this->assertNull($phone['body']);
+        $this->assertStringContainsString(':code', $phone['sms']);
+        $this->assertFalse($phone['custom']);
 
-        $this->actingAs($admin->fresh())->putJson('/api/v1/admin/configurations/notifications/templates/send_code::otp', [
-            'subject' => 'Your :app_name sign-in code',
-            'plain' => 'Code :code',
-            'sms' => 'Your code is :code',
-            'active' => true,
-        ])->assertOk();
+        $reset = $listed['send_code::reset'];
+        $this->assertSame(['mail', 'sms'], $reset['channels']);
+        $this->assertSame($reset['defaults']['body'], $reset['body']);
+        $this->assertContains('code', $reset['args']);
+    }
 
-        $listed = collect($this->actingAs($admin->fresh())->getJson('/api/v1/admin/configurations/notifications/templates')->json('data'));
+    public function test_an_admin_rewords_a_message_and_resets_it(): void
+    {
+        $url = '/api/v1/admin/configurations/notifications/templates/send_code::reset';
 
-        $this->assertCount($count, $listed);
-        $this->assertSame('Your :app_name sign-in code', $listed->firstWhere('key', 'send_code::otp')['subject']);
-
-        $this->actingAs($admin->fresh())->deleteJson('/api/v1/admin/configurations/notifications/templates/send_code::otp')
+        $this->asAdmin()->putJson($url, [
+            'subject' => 'New :app_name password',
+            'body' => "Hi :firstname,\n\nYour code is **:code**.\n\n[Choose a password](:app_url/reset/password?token=:token)",
+            'sms' => 'Reset code :code',
+        ])
             ->assertOk()
-            ->assertJsonPath('data.subject', 'Your One Time Password.');
+            ->assertJsonPath('data.custom', true)
+            ->assertJsonPath('data.custom_fields', ['subject', 'body', 'sms'])
+            ->assertJsonPath('data.subject', 'New :app_name password')
+            ->assertJsonPath('data.defaults.subject', 'Reset your :app_name password');
+
+        $message = Provider::messageParser('send_code::reset', ['firstname' => '<Ada>', 'code' => '424242', 'token' => 't1', 'app_url' => 'https://app.test']);
+        $html = $message->toMail()->render();
+
+        $this->assertSame('New '.config('app.name').' password', $message->subject);
+        $this->assertStringContainsString('<strong>424242</strong>', $html);
+        $this->assertStringContainsString('&lt;Ada&gt;', $html);
+        $this->assertStringContainsString('href="https://app.test/reset/password?token=t1"', $html);
+        $this->assertSame('Reset code 424242', $message->toSms());
+
+        $this->asAdmin()->putJson($url, ['sms' => null])
+            ->assertOk()
+            ->assertJsonPath('data.custom_fields', ['subject', 'body'])
+            ->assertJsonPath('data.sms', config('messages.templates.send_code::reset.sms'));
+
+        $this->asAdmin()->deleteJson($url)->assertOk()->assertJsonPath('data.custom', false);
+        $this->assertSame('Reset your '.config('app.name').' password', Provider::messageParser('send_code::reset', [])->subject);
     }
 
-    public function test_can_get_notification_template(): void
+    public function test_fields_a_message_does_not_use_are_ignored(): void
     {
-        $admin = User::factory()->unverified()->create();
+        $this->asAdmin()->putJson('/api/v1/admin/configurations/notifications/templates/send_code::verify-phone', ['subject' => 'x', 'sms' => 'Code :code'])
+            ->assertOk()
+            ->assertJsonPath('data.subject', null)
+            ->assertJsonPath('data.custom_fields', ['sms']);
 
-        $this->artisan('app:sync-roles');
-        $this->grantPlatformRoles($admin);
-
-        $key = array_keys(config('messages'))[0];
-        $response = $this->actingAs($admin)->get('/api/v1/admin/configurations/notifications/templates/'.$key);
-        $response->assertOk();
+        $this->asAdmin()->putJson('/api/v1/admin/configurations/notifications/templates/send_code::verify-phone', ['sms' => str_repeat('x', 321)])
+            ->assertUnprocessable();
+        $this->asAdmin()->getJson('/api/v1/admin/configurations/notifications/templates/unknown')->assertNotFound();
     }
 
-    public function test_can_parse_notification_template(): void
+    public function test_the_phone_code_sms_renders_for_field_sign_in(): void
     {
-        $admin = User::factory()->unverified()->create();
+        $user = User::factory()->create(['phone' => '+2348000000001']);
+        $user->last_attempt = now();
 
-        $this->artisan('app:sync-roles');
-        $this->grantPlatformRoles($admin);
+        $sms = (new SendCode('123456', 'verify-phone'))->toSms($user);
+        $text = $sms instanceof KudiSmsMessage ? $sms->message : $sms->content;
 
-        $key = array_keys(config('messages'))[3];
+        $this->assertStringStartsWith('Your '.config('app.name').' code is 123456. It expires in', $text);
+    }
 
-        $message = Provider::messageParser(
-            $key,
-            $admin,
-            [
-                'code' => '0000',
-                'token' => '0000-0000-0000-0000',
-                'label' => 'email address',
-                'app_url' => config('app.frontend_url', config('app.url')),
-                'app_name' => Provider::config('app_name') ?: config('app.name'),
-                'duration' => now()->addMinute()->longAbsoluteDiffForHumans(),
-            ]
-        );
+    public function test_a_message_still_renders_in_the_email_layout(): void
+    {
+        $message = Provider::messageParser('send_code::verify', $this->admin, ['code' => '0000', 'token' => 'tok', 'type' => 'email', 'duration' => '5 minutes']);
 
-        $this->assertStringContainsString('0000', $message->toPlain());
-        $this->assertStringContainsString('0000-0000-0000-0000', $message->toMail()->render());
-        $this->assertStringContainsString('©'.date('Y'), $message->toMail()->render());
         $this->assertInstanceOf(MailMessage::class, $message->toMail());
+        $this->assertStringContainsString('0000', $message->toPlain());
+        $this->assertStringContainsString('©'.date('Y'), $message->toMail()->render());
+    }
+
+    protected function asAdmin(): static
+    {
+        return $this->actingAs($this->admin->fresh());
     }
 }

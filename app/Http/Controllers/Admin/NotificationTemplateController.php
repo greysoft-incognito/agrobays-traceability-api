@@ -7,11 +7,22 @@ use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\NotificationTemplateCollection;
 use App\Http\Resources\NotificationTemplateResource;
-use App\Models\NotificationTemplate;
+use App\Support\Messages\MessageTemplates;
 use Illuminate\Http\Request;
 
+/**
+ * Platform admins replace the wording of the emails and text messages the platform sends.
+ */
 class NotificationTemplateController extends Controller
 {
+    public const MAX_SUBJECT = 150;
+
+    public const MAX_BODY = 5000;
+
+    public const MAX_SMS = 320;
+
+    public function __construct(protected MessageTemplates $templates) {}
+
     /**
      * Every message, as the admin saved it or else its default.
      */
@@ -19,56 +30,44 @@ class NotificationTemplateController extends Controller
     {
         Permission::NOTIFICATIONS_TEMPS->authorize();
 
-        $defaults = NotificationTemplate::loadDefaults();
-        $saved = NotificationTemplate::query()->whereIn('key', $defaults->pluck('key'))->get()->keyBy('key');
-
-        return new NotificationTemplateCollection($defaults->map(fn (NotificationTemplate $default) => $saved->get($default->key) ?? $default));
+        return new NotificationTemplateCollection(collect($this->templates->all()));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(NotificationTemplate $template)
+    public function show(string $template)
     {
         Permission::NOTIFICATIONS_TEMPS->authorize();
 
-        return new NotificationTemplateResource($template);
+        return new NotificationTemplateResource($this->templates->get($template));
     }
 
     /**
-     * Update the specified resource in storage.
+     * Replace a message's wording. Send a field as null to put it back to its default; fields the
+     * message does not use are ignored.
      */
-    public function update(Request $request, NotificationTemplate $template)
+    public function update(Request $request, string $template)
     {
         Permission::NOTIFICATIONS_TEMPS->authorize();
 
-        if (! $template->exists) {
-            $template = new NotificationTemplate(['key' => $template->key, 'allowed' => $template->allowed]);
-        }
+        $this->templates->get($template);
 
-        $template->sms = $request->sms;
-        $template->args = $request->args;
-        $template->html = $request->boolean('active') ? $request->html : null;
-        $template->lines = $request->lines;
-        $template->plain = $request->plain;
-        $template->active = $request->boolean('active');
-        $template->subject = $request->subject;
-        $template->footnote = $request->footnote;
-        $template->copyright = $request->copyright;
-        $template->save();
+        $data = $request->validate([
+            'subject' => ['nullable', 'string', 'max:'.self::MAX_SUBJECT],
+            'body' => ['nullable', 'string', 'max:'.self::MAX_BODY],
+            'sms' => ['nullable', 'string', 'max:'.self::MAX_SMS],
+        ]);
 
-        return (new NotificationTemplateResource($template))->respond(HttpStatus::OK, __('Notification template successfully saved.'));
+        return (new NotificationTemplateResource($this->templates->save($template, $data, $request->user()->id)))
+            ->respond(HttpStatus::OK, __('Message saved.'));
     }
 
     /**
-     * Put a message back to its default.
+     * Put a message back to its default wording.
      */
-    public function destroy(NotificationTemplate $template)
+    public function destroy(string $template)
     {
         Permission::NOTIFICATIONS_TEMPS->authorize();
 
-        $template->delete();
-
-        return (new NotificationTemplateResource($template->resolveRouteBinding($template->key)))->respond(HttpStatus::OK, __('Notification template has been reset to default state.'));
+        return (new NotificationTemplateResource($this->templates->reset($template)))
+            ->respond(HttpStatus::OK, __('Message reset to its default.'));
     }
 }

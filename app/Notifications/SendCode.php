@@ -110,7 +110,7 @@ class SendCode extends Notification implements ShouldQueue
             ]
         );
 
-        return SmsProvider::getMessage($message->toPlain());
+        return SmsProvider::getMessage($message->toSms());
     }
 
     public function toTwilio($n): TwilioSmsMessage
