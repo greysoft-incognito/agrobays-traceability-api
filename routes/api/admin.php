@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ConfigurationController;
 use App\Http\Controllers\Admin\NotificationTemplateController;
+use App\Http\Controllers\Admin\SignupInviteController;
 use App\Http\Controllers\Admin\UsageController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WorkspaceController;
@@ -12,6 +13,14 @@ $permissionMiddlewares = 'role:'.implode('|', config('permission-defs.platform_r
 
 Route::middleware(['auth:sanctum', 'platform', $permissionMiddlewares])->prefix('admin')->group(function () {
     Route::apiResource('users', UserController::class);
+
+    Route::controller(SignupInviteController::class)->prefix('invites')->name('admin.invites.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('emails', 'storeEmails')->name('emails');
+        Route::post('codes', 'storeCodes')->name('codes');
+        Route::post('revoke', 'revoke')->name('revoke');
+        Route::post('{invite}/resend', 'resend')->whereNumber('invite')->name('resend');
+    });
 
     Route::get('commodity-templates', [WorkspaceController::class, 'commodityTemplates'])->name('admin.commodity-templates');
     Route::apiResource('workspaces', WorkspaceController::class)->only(['index', 'store', 'show', 'update'])

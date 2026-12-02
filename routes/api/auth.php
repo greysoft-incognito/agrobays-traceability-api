@@ -16,6 +16,10 @@ Route::middleware('guest')->prefix('auth')->group(function () {
         ->middleware(['throttle:auth-attempts'])
         ->name('register');
 
+    Route::get('invites/{code}', [RegisteredUserController::class, 'invite'])
+        ->middleware(['throttle:auth-attempts'])
+        ->name('register.invite');
+
     Route::get('register/preflight/{token}', [RegisteredUserController::class, 'preflight'])
         ->name('register.preflight');
 
