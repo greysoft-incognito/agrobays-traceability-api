@@ -154,6 +154,16 @@ profile that implements `DeclaresDictionaryKeys` names the facts it reads; `php 
 profiles:enable {workspace} {profile} [--active]` adds it to the workspace's `enabled_profiles`
 and creates those keys, owned by the profile. `active_profile` stays the default for lot checks.
 
+## Templates
+
+Wording that platform admins may replace lives in `config/content-templates.php`: the
+document PDF (issuer line, footer, verify heading, logo) and the public crate page copy. An
+admin's text and images are stored in `content_templates` and read through
+`App\Support\Templates\ContentTemplates`; resetting deletes them and the defaults return.
+`/api/v1/admin/templates` edits them (permission `content-templates`), and
+`GET /api/v1/public/templates/{key}` serves the text of templates marked `public`. Email and
+SMS wording stays in `config/messages.php`, edited at `/api/v1/admin/configurations/notifications/templates`.
+
 ## Module layout
 
 | Namespace | Holds | May depend on |

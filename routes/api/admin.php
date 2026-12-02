@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ConfigurationController;
 use App\Http\Controllers\Admin\NotificationTemplateController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WorkspaceController;
+use App\Http\Controllers\Templates\ContentTemplateController;
 use Illuminate\Support\Facades\Route;
 
 $permissionMiddlewares = 'role:'.implode('|', config('permission-defs.platform_roles', []));
@@ -22,4 +23,14 @@ Route::middleware(['auth:sanctum', 'platform', $permissionMiddlewares])->prefix(
     // Notifications Templates
     Route::apiResource('configurations/notifications/templates', NotificationTemplateController::class)
         ->except(['store']);
+
+    Route::controller(ContentTemplateController::class)->prefix('templates')->name('admin.templates.')->where(['template' => '[a-z_]+', 'field' => '[a-z_]+'])->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('{template}', 'show')->name('show');
+        Route::patch('{template}', 'update')->name('update');
+        Route::delete('{template}', 'destroy')->name('destroy');
+        Route::get('{template}/images/{field}', 'showImage')->name('images.show');
+        Route::post('{template}/images/{field}', 'storeImage')->name('images.store');
+        Route::delete('{template}/images/{field}', 'destroyImage')->name('images.destroy');
+    });
 });
