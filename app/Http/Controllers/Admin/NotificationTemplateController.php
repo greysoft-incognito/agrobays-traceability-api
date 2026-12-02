@@ -13,21 +13,16 @@ use Illuminate\Http\Request;
 class NotificationTemplateController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Every message, as the admin saved it or else its default.
      */
-    public function index(/* Request $request */)
+    public function index()
     {
         Permission::NOTIFICATIONS_TEMPS->authorize();
 
-        $query = NotificationTemplate::query();
+        $defaults = NotificationTemplate::loadDefaults();
+        $saved = NotificationTemplate::query()->whereIn('key', $defaults->pluck('key'))->get()->keyBy('key');
 
-        $templates = $query->latest()->get();
-
-        if ($templates->count() < 1) {
-            $templates = NotificationTemplate::loadDefaults();
-        }
-
-        return new NotificationTemplateCollection($templates);
+        return new NotificationTemplateCollection($defaults->map(fn (NotificationTemplate $default) => $saved->get($default->key) ?? $default));
     }
 
     /**
@@ -47,8 +42,8 @@ class NotificationTemplateController extends Controller
     {
         Permission::NOTIFICATIONS_TEMPS->authorize();
 
-        if ($template->id === -1) {
-            unset($template->id);
+        if (! $template->exists) {
+            $template = new NotificationTemplate(['key' => $template->key, 'allowed' => $template->allowed]);
         }
 
         $template->sms = $request->sms;
@@ -65,8 +60,13 @@ class NotificationTemplateController extends Controller
         return (new NotificationTemplateResource($template))->respond(HttpStatus::OK, __('Notification template successfully saved.'));
     }
 
-    public function destroy(Request $request, NotificationTemplate $template)
+    /**
+     * Put a message back to its default.
+     */
+    public function destroy(NotificationTemplate $template)
     {
+        Permission::NOTIFICATIONS_TEMPS->authorize();
+
         $template->delete();
 
         return (new NotificationTemplateResource($template->resolveRouteBinding($template->key)))->respond(HttpStatus::OK, __('Notification template has been reset to default state.'));

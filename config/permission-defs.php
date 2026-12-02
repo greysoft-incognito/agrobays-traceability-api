@@ -87,6 +87,7 @@ return [
         'users.delete',
 
         'notifications-temps',
+        'content-templates',
         'manage-workspaces',
     ],
     /*
@@ -102,8 +103,8 @@ return [
         'manager' => ['manage-admins'],
         'producer' => ['*'],
         'buyer_auditor' => ['*'],
-        'client_admin' => ['manage-admins', 'configuration', 'manage-configuration', 'notifications-temps', 'transactions', 'manage-workspaces'],
-        'operator' => ['manage-admins', 'transactions', 'manage-workspaces'],
+        'client_admin' => ['manage-admins', 'configuration', 'manage-configuration', 'notifications-temps', 'content-templates', 'transactions', 'manage-workspaces'],
+        'operator' => ['manage-admins', 'content-templates', 'transactions', 'manage-workspaces'],
     ],
     /*
     |--------------------------------------------------------------------------
