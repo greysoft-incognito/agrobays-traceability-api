@@ -98,6 +98,10 @@ class SyncTest extends TestCase
             ->assertJsonPath('data.origins.0.geometry.0.latitude', 10.5105)
             ->assertJsonCount(6, 'data.label_ranges');
 
+        $feed = collect($response->json('data.dictionary'))->firstWhere('key', 'feed.type');
+        $this->assertSame(['enum', ['origin']], [$feed['value_type'], $feed['subjects']]);
+        $this->assertNotEmpty($feed['options']);
+
         $batches = collect($response->json('data.batches'))->keyBy('code');
 
         $this->assertArrayNotHasKey('H-0001', $batches->all());

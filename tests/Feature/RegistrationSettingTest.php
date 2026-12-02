@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Core\Tenancy\Enums\AccessLevel;
 use App\Core\Tenancy\Models\Tenant;
+use App\Helpers\Provider;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\InteractsWithTenants;
 use Tests\TestCase;
@@ -56,5 +57,14 @@ class RegistrationSettingTest extends TestCase
 
         $this->getJson('/api/v1/auth/me')->assertOk()->assertJsonPath('data.platform_admin', false);
         $this->postJson('/api/v1/admin/configurations', ['registration_open' => true])->assertForbidden();
+    }
+
+    public function test_anyone_can_see_whether_sign_ups_are_open(): void
+    {
+        $this->getJson('/api/v1/auth/register/status')->assertOk()->assertJsonPath('data.open', false);
+
+        Provider::config(['registration_open' => true]);
+
+        $this->getJson('/api/v1/auth/register/status')->assertOk()->assertJsonPath('data.open', true);
     }
 }

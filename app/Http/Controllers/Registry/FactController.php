@@ -55,7 +55,7 @@ class FactController extends Controller
         $fact = $recorder->record(
             FactSubject::from($request->validated('subject_type')),
             $request->validated('subject_id'),
-            $request->safe()->only(['key', 'value', 'unit', 'evidence_file_id']),
+            $request->safe()->only(['key', 'value', 'unit', 'evidence_id']),
             $request->user()->id,
         );
 
