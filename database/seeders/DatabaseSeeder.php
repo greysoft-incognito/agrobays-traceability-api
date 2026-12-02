@@ -8,6 +8,7 @@ use App\Core\Tenancy\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -19,10 +20,13 @@ class DatabaseSeeder extends Seeder
         $platform = Tenant::platform();
 
         if (! User::whereEmail('admin@example.com')->exists()) {
-            $admin = User::factory()->create([
+            $admin = User::forceCreate([
                 'firstname' => 'Default',
                 'lastname' => 'Admin',
+                'username' => 'admin',
                 'email' => 'admin@example.com',
+                'password' => Hash::make('password'),
+                'email_verified_at' => now(),
                 'current_tenant_id' => $platform->id,
             ]);
 
