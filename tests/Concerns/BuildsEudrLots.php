@@ -3,6 +3,7 @@
 namespace Tests\Concerns;
 
 use App\Core\Assurance\Models\ProfileVersion;
+use App\Core\Capture\Models\Attachment;
 use App\Core\Dictionary\Enums\FactSubject;
 use App\Core\Dictionary\FactRecorder;
 use App\Core\Registry\Enums\OriginKind;
@@ -11,7 +12,6 @@ use App\Core\Registry\Models\CommodityType;
 use App\Core\Registry\Models\Origin;
 use App\Core\Tenancy\Enums\AccessLevel;
 use App\Core\Tenancy\Models\Tenant;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 
@@ -55,13 +55,13 @@ trait BuildsEudrLots
             $origin = Origin::factory()
                 ->for(Actor::factory()->verified()->withIdentity("Farmer {$code}"))
                 ->create(['code' => $code, 'name' => "Plot {$code}", 'kind' => $geometry['type'] === 'Point' ? OriginKind::POINT : OriginKind::POLYGON, 'geometry' => $geometry]);
-            $file = $evidence ? DB::table('files')->insertGetId(['file' => "{$code}.pdf", 'created_at' => now(), 'updated_at' => now()]) : null;
+            $file = $evidence ? Attachment::create(['path' => "{$code}.pdf", 'mime' => 'application/pdf', 'size' => 1, 'sha256' => hash('sha256', $code)])->id : null;
             $recorder = app(FactRecorder::class);
 
             $recorder->record(FactSubject::ORIGIN, $origin->id, ['key' => 'eudr.country_of_production', 'value' => 'NG']);
-            $recorder->record(FactSubject::ORIGIN, $origin->id, ['key' => 'eudr.deforestation_free', 'value' => true, 'evidence_file_id' => $file]);
-            $recorder->record(FactSubject::ORIGIN, $origin->id, ['key' => 'eudr.legal_land_use', 'value' => true, 'evidence_file_id' => $file]);
-            $recorder->record(FactSubject::ACTOR, $origin->actor_id, ['key' => 'eudr.legality_declaration', 'value' => true, 'evidence_file_id' => $file]);
+            $recorder->record(FactSubject::ORIGIN, $origin->id, ['key' => 'eudr.deforestation_free', 'value' => true, 'evidence_id' => $file]);
+            $recorder->record(FactSubject::ORIGIN, $origin->id, ['key' => 'eudr.legal_land_use', 'value' => true, 'evidence_id' => $file]);
+            $recorder->record(FactSubject::ACTOR, $origin->actor_id, ['key' => 'eudr.legality_declaration', 'value' => true, 'evidence_id' => $file]);
 
             if ($area !== null) {
                 $recorder->record(FactSubject::ORIGIN, $origin->id, ['key' => 'eudr.plot_area_ha', 'value' => $area]);

@@ -24,7 +24,7 @@ class FactResource extends ApiResource
             /** @var string|int|float|bool|null */
             'value' => $this->value,
             'unit' => $this->unit,
-            'evidence_file_id' => $this->evidence_file_id,
+            'evidence_id' => $this->evidence_id,
             'recorded_by' => $this->recorded_by,
             'event_id' => $this->event_id,
             'recorded_at' => $this->recorded_at,

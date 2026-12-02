@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Enums\HttpStatus;
 use App\Helpers\Provider;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\RegistrationStatusResource;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Carbon\Carbon;
@@ -19,6 +20,16 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class RegisteredUserController extends Controller
 {
+    /**
+     * Say whether sign-ups are open, so clients only offer sign-up when it works.
+     *
+     * @unauthenticated
+     */
+    public function status(): RegistrationStatusResource
+    {
+        return new RegistrationStatusResource(['open' => (bool) Provider::config('registration_open', false)]);
+    }
+
     /**
      * Handle an incoming registration request.
      *
