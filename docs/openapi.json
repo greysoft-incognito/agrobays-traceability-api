@@ -4546,7 +4546,6 @@
         "/admin/configurations/notifications/templates/{template}": {
             "get": {
                 "operationId": "templates.show",
-                "summary": "Display the specified resource",
                 "tags": [
                     "NotificationTemplate"
                 ],
@@ -4555,9 +4554,8 @@
                         "name": "template",
                         "in": "path",
                         "required": true,
-                        "description": "The template ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     }
                 ],
@@ -4593,9 +4591,6 @@
                             }
                         }
                     },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
@@ -4603,7 +4598,7 @@
             },
             "put": {
                 "operationId": "templates.update",
-                "summary": "Update the specified resource in storage",
+                "summary": "Replace a message's wording. Send a field as null to put it back to its default; fields the\nmessage does not use are ignored",
                 "tags": [
                     "NotificationTemplate"
                 ],
@@ -4612,9 +4607,8 @@
                         "name": "template",
                         "in": "path",
                         "required": true,
-                        "description": "The template ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     }
                 ],
@@ -4624,9 +4618,26 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
-                                    "active": {
-                                        "type": "boolean",
-                                        "default": false
+                                    "subject": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 150
+                                    },
+                                    "body": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 5000
+                                    },
+                                    "sms": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 320
                                     }
                                 }
                             }
@@ -4665,8 +4676,8 @@
                             }
                         }
                     },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -4675,7 +4686,7 @@
             },
             "delete": {
                 "operationId": "templates.destroy",
-                "summary": "Put a message back to its default",
+                "summary": "Put a message back to its default wording",
                 "tags": [
                     "NotificationTemplate"
                 ],
@@ -4684,9 +4695,8 @@
                         "name": "template",
                         "in": "path",
                         "required": true,
-                        "description": "The template ID",
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     }
                 ],
@@ -4721,9 +4731,6 @@
                                 }
                             }
                         }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -9460,46 +9467,110 @@
             "NotificationTemplateResource": {
                 "type": "object",
                 "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
                     "key": {
                         "type": "string"
                     },
-                    "subject": {
+                    "label": {
                         "type": "string"
                     },
-                    "plain": {
-                        "type": "string"
-                    },
-                    "html": {
-                        "type": "string"
+                    "channels": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "mail",
+                                "sms"
+                            ]
+                        }
                     },
                     "args": {
-                        "type": "object",
-                        "additionalProperties": {
+                        "type": "array",
+                        "description": "Placeholders the wording may use, written as :name. @var list<string>",
+                        "items": {
                             "type": "string"
                         }
                     },
-                    "active": {
-                        "type": "boolean"
-                    },
-                    "allowed": {
+                    "subject": {
                         "type": [
                             "string",
                             "null"
                         ]
+                    },
+                    "body": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Markdown, rendered into the standard email layout. A paragraph that is only a link becomes a button."
+                    },
+                    "sms": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "custom": {
+                        "type": "boolean"
+                    },
+                    "custom_fields": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "subject",
+                                "body",
+                                "sms"
+                            ]
+                        }
+                    },
+                    "defaults": {
+                        "type": "object",
+                        "properties": {
+                            "subject": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "body": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "sms": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "subject",
+                            "body",
+                            "sms"
+                        ]
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [
-                    "id",
                     "key",
-                    "subject",
-                    "plain",
-                    "html",
+                    "label",
+                    "channels",
                     "args",
-                    "active",
-                    "allowed"
+                    "subject",
+                    "body",
+                    "sms",
+                    "custom",
+                    "custom_fields",
+                    "defaults",
+                    "updated_at"
                 ],
                 "title": "NotificationTemplateResource"
             },
